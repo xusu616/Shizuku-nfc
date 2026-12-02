@@ -26,7 +26,7 @@ import org.shizuku.nfc.ui.data.ColorBag
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val GITHUB_REPO = "rD227/Shizuku-nfc"
+private const val GITHUB_REPO = "xusu616/Shizuku-nfc"
 private const val LATEST_RELEASE_API = "https://api.github.com/repos/$GITHUB_REPO/releases/latest"
 private const val GITLAB_RELEASES_API = "https://gitlab.com/api/v4/projects/xusu616%2FShizuku-nfc/releases?per_page=1"
 private const val LATEST_RELEASE_WEB = "https://github.com/$GITHUB_REPO/releases/latest"
