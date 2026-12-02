@@ -1,5 +1,7 @@
 package org.shizuku.nfc.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,8 +33,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import org.shizuku.nfc.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -141,6 +145,8 @@ fun PayloadDestinationScreen(
     useDirectIntent: Boolean = false,
     onUseDirectIntentChange: (Boolean) -> Unit = {},
     colorBag: ColorBag = ColorBag(),
+    payloadError: String? = null,
+    isLoadingPayload: Boolean = false,
     onBack: () -> Unit
 ) {
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -193,9 +199,9 @@ fun PayloadDestinationScreen(
                 modes.forEach { (mode, title) ->
                     val isSelected = selectedMode == mode
                     Card(
+                        onClick = { onModeChange(mode) },
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onModeChange(mode) },
+                            .fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = if (isSelected)
@@ -280,10 +286,14 @@ fun PayloadDestinationScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "解析结果 (${recordsInfo.size} 条 Record):",
+                        text = when {
+                            isLoadingPayload -> "正在解析 NDEF..."
+                            payloadError != null -> payloadError
+                            else -> "解析结果 (${recordsInfo.size} 条 Record):"
+                        },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = if (payloadError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                     )
                     recordsInfo.forEach { recordLine ->
                         Text(
@@ -561,10 +571,33 @@ fun AboutDestinationScreen(
             }
             Spacer(Modifier.height(24.dp))
             Text(
-                text = "基于 Shizuku (UID 2000) 机制调用系统 INfcAdapter 派发硬件 Tag 事件，完美触发支付宝碰一下与小程序引擎。",
+                text = "基于 Shizuku (UID 2000) 机制调用系统 INfcAdapter 派发硬件 Tag 事件，完美触发支付宝碰一下与小程序引擎",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(Modifier.height(24.dp))
+            Text("📂", style = MaterialTheme.typography.titleLarge)
+            listOf(
+                "https://github.com/xusu616/Shizuku-nfc",
+                "https://gitlab.com/xusu616/Shizuku-nfc"
+            ).forEach { url ->
+                Text(
+                    text = url,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textDecoration = TextDecoration.Underline,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+                            } catch (_: ActivityNotFoundException) {
+                                Toast.makeText(context, R.string.update_no_browser, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                )
+            }
             Spacer(Modifier.height(32.dp))
         }
     }

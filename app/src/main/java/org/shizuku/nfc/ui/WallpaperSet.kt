@@ -2,7 +2,6 @@ package org.shizuku.nfc.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
@@ -11,13 +10,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import org.shizuku.nfc.ui.util.decodeWallpaperFile
 
 @Composable
 fun rememberWallpaperPicker(
@@ -29,7 +28,7 @@ fun rememberWallpaperPicker(
         if (uri != null) {
             scope.launch {
                 val savedPath = saveWallpaperToLocal(context, uri)
-                val bitmap = savedPath?.let { BitmapFactory.decodeFile(it)?.asImageBitmap() }
+                val bitmap = withContext(Dispatchers.IO) { savedPath?.let(::decodeWallpaperFile) }
                 if (bitmap != null) onLoaded(bitmap)
                 else Toast.makeText(context, "导入壁纸失败", Toast.LENGTH_SHORT).show()
             }

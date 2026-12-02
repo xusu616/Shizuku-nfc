@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.shizuku.nfc.R
+import org.shizuku.nfc.ui.util.decodeWallpaperFile
+import org.shizuku.nfc.ui.util.wallpaperSampleSize
 import java.io.File
 
 class WallpaperViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,7 +34,7 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
                 val file = File(path)
                 if (file.exists()) {
                     runCatching {
-                        BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+                        decodeWallpaperFile(file.absolutePath)
                     }.getOrNull()
                 } else {
                     null
@@ -47,13 +49,8 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
     private fun decodeDefaultWallpaper(ctx: Context): ImageBitmap? = runCatching {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeResource(ctx.resources, R.drawable.my_background, bounds)
-        var sampleSize = 1
-        val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
-        while (maxDim / sampleSize > 1080) {
-            sampleSize *= 2
-        }
         val opts = BitmapFactory.Options().apply {
-            inSampleSize = sampleSize
+            inSampleSize = wallpaperSampleSize(bounds.outWidth, bounds.outHeight)
             inScaled = false
         }
         BitmapFactory.decodeResource(ctx.resources, R.drawable.my_background, opts)?.asImageBitmap()

@@ -48,6 +48,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -121,81 +124,51 @@ fun MainScreen(
     val logListState = rememberLazyListState()
 
     fun appendLog(msg: String) {
-        val entry = "[${timeFormat.format(Date())}] $msg"
-        logs.add(entry)
-        coroutineScope.launch {
-            if (logs.isNotEmpty()) {
-                logListState.animateScrollToItem(logs.size - 1)
-            }
+        coroutineScope.launch(Dispatchers.Main.immediate) {
+            logs.add("[${timeFormat.format(Date())}] $msg")
+        }
+    }
+    LaunchedEffect(logs.size, sideMenuState.detailRoute) {
+        if (sideMenuState.detailRoute == "logs" && logs.isNotEmpty()) {
+            logListState.animateScrollToItem(logs.lastIndex)
         }
     }
 
-    // 解析当前选中的 NDEF 消息
-    val currentNdefMessage: android.nfc.NdefMessage = remember(selectedMode, customHexInput, selectedFileUri) {
-        try {
-            when (selectedMode) {
-                PayloadMode.DEFAULT_ALIPAY -> {
-                    NfcEmulator.createDefaultAlipayNdefMessage()
-                }
-                PayloadMode.ASSET_FILE -> {
-                    try {
-                        NfcEmulator.loadFromAssets(context, "xiaoyuanpao-extracted.ndef")
-                    } catch (e: Exception) {
-                        appendLog("未找到 assets 资产包，降级使用默认 axdk 消息")
-                        NfcEmulator.createDefaultAlipayNdefMessage()
-                    }
-                }
-                PayloadMode.LOCAL_FILE -> {
-                    if (selectedFileUri != null) {
-                        val stream = context.contentResolver.openInputStream(selectedFileUri!!)
-                        val bytes = stream?.readBytes() ?: ByteArray(0)
-                        stream?.close()
+    // A changed selection owns a fresh result; old messages cannot be dispatched while loading.
+    var payloadResult by remember(selectedMode, customHexInput, selectedFileUri) {
+        mutableStateOf<Result<android.nfc.NdefMessage>?>(null)
+    }
+    LaunchedEffect(selectedMode, customHexInput, selectedFileUri) {
+        val mode = selectedMode
+        val hex = customHexInput
+        val uri = selectedFileUri
+        payloadResult = withContext(Dispatchers.IO) {
+            runCatching {
+                when (mode) {
+                    PayloadMode.DEFAULT_ALIPAY -> NfcEmulator.createDefaultAlipayNdefMessage()
+                    PayloadMode.ASSET_FILE -> NfcEmulator.loadFromAssets(context)
+                    PayloadMode.LOCAL_FILE -> {
+                        requireNotNull(uri) { "请选择 .ndef 文件" }
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                            ?: throw java.io.IOException("无法打开所选 NDEF 文件")
                         NfcEmulator.parseNdefBytes(bytes)
-                    } else {
-                        NfcEmulator.createDefaultAlipayNdefMessage()
                     }
-                }
-                PayloadMode.CUSTOM_HEX -> {
-                    val cleaned = customHexInput.replace("\\s+".toRegex(), "")
-                    if (cleaned.isNotEmpty()) {
-                        NfcEmulator.parseNdefHex(cleaned)
-                    } else {
-                        NfcEmulator.createDefaultAlipayNdefMessage()
-                    }
+                    PayloadMode.CUSTOM_HEX -> NfcEmulator.parseNdefHex(hex)
                 }
             }
-        } catch (e: Exception) {
-            appendLog("NDEF 解析异常: ${e.message}，使用默认消息")
-            NfcEmulator.createDefaultAlipayNdefMessage()
         }
     }
-
-    val recordsInfo: List<String> = remember(currentNdefMessage) {
-        currentNdefMessage.records.mapIndexed { index: Int, record: android.nfc.NdefRecord ->
-            val payloadText = try {
-                if (record.tnf == android.nfc.NdefRecord.TNF_WELL_KNOWN &&
-                    record.type.contentEquals(android.nfc.NdefRecord.RTD_URI)
-                ) {
-                    val prefix = when (record.payload.firstOrNull()?.toInt()) {
-                        0x01 -> "http://www."
-                        0x02 -> "https://www."
-                        0x03 -> "http://"
-                        0x04 -> "https://"
-                        else -> ""
-                    }
-                    if (record.payload.isNotEmpty()) {
-                        prefix + String(record.payload, 1, record.payload.size - 1, Charsets.UTF_8)
-                    } else {
-                        ""
-                    }
-                } else {
-                    String(record.payload, Charsets.UTF_8)
-                }
-            } catch (e: Exception) {
-                "Hex: " + record.payload.joinToString("") { "%02X".format(it) }
+    val currentNdefMessage = payloadResult?.getOrNull()
+    val payloadError = payloadResult?.exceptionOrNull()?.let { "NDEF 解析失败: ${it.message}" }
+    LaunchedEffect(payloadError) {
+        if (payloadError != null) appendLog(payloadError)
+    }
+    val recordsInfo = remember(currentNdefMessage) {
+        currentNdefMessage?.let { message ->
+            NfcEmulator.inspectRecords(message).map { record ->
+                "Record #${record.index} [${record.tnfName}, Type=${record.type}]: ${record.payloadPreview}"
             }
-            "Record #${index + 1} [TNF=${record.tnf}, Type=${String(record.type)}]: $payloadText"
-        }
+        } ?: emptyList()
     }
 
     val currentModeTitle = remember(selectedMode, selectedFileName) {
@@ -212,15 +185,17 @@ fun MainScreen(
 
     // 核心碰一下模拟派发
     fun doTriggerTouch() {
+        if (isDispatching) return
+        val message = currentNdefMessage ?: return
+        isDispatching = true
         coroutineScope.launch {
-            isDispatching = true
             try {
-                val mockTag = NfcEmulator.createMockTag(currentNdefMessage)
+                val mockTag = NfcEmulator.createMockTag(message)
                 if (!useDirectIntent) {
                     if (!isShizukuRunning) {
                         appendLog("提示: Shizuku 服务未启动，已自动开启显式 Intent 穿透模式...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, currentNdefMessage) { logText ->
+                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
                             appendLog(logText)
                         }
                         if (result.isSuccess) {
@@ -235,7 +210,7 @@ fun MainScreen(
                     if (!isShizukuPermissionGranted) {
                         appendLog("提示: Shizuku 权限未就绪，已自动开启显式 Intent 穿透模式...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, currentNdefMessage) { logText ->
+                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
                             appendLog(logText)
                         }
                         if (result.isSuccess) {
@@ -250,8 +225,8 @@ fun MainScreen(
 
                     appendLog(">>> 开始执行免 Root 碰一下事件模拟注入 (Shizuku)...")
                     appendLog("Mock Tag 构造成功 (Tech: NFC_A 0x01, NDEF 0x06)")
-                    val result = NfcEmulator.dispatchNfcTagViaShizuku(mockTag) { logText ->
-                        appendLog(logText)
+                    val result = withContext(Dispatchers.IO) {
+                        NfcEmulator.dispatchNfcTagViaShizuku(mockTag, ::appendLog)
                     }
                     if (result.isSuccess) {
                         Toast.makeText(context, "碰一下事件派发成功！已唤醒支付宝", Toast.LENGTH_SHORT).show()
@@ -259,7 +234,7 @@ fun MainScreen(
                         val err = result.exceptionOrNull()
                         appendLog("Shizuku 派发失败: ${err?.message}，正在自动开启显式 Intent 穿透...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val fallbackResult = NfcEmulator.dispatchViaIntentDirect(context, mockTag, currentNdefMessage) { logText ->
+                        val fallbackResult = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
                             appendLog(logText)
                         }
                         if (fallbackResult.isSuccess) {
@@ -272,7 +247,7 @@ fun MainScreen(
                     }
                 } else {
                     appendLog(">>> 模式：显式 Intent 穿透（免 Shizuku / 免 Root）...")
-                    val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, currentNdefMessage) { logText ->
+                    val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
                         appendLog(logText)
                     }
                     if (result.isSuccess) {
@@ -283,12 +258,13 @@ fun MainScreen(
                         Toast.makeText(context, "显式 Intent 失败: ${err?.message}", Toast.LENGTH_LONG).show()
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Throwable) {
                 appendLog("发生异常: ${e.message}，已自动开启显式 Intent 穿透...")
                 uiPreferencesViewModel?.setUseDirectIntent(true)
                 Toast.makeText(context, "异常: ${e.message}，已自动开启显式 Intent 穿透", Toast.LENGTH_LONG).show()
             } finally {
-                delay(600)
                 isDispatching = false
             }
         }
@@ -469,7 +445,8 @@ fun MainScreen(
                             // 核心碰一下胶囊按钮 (ServerControlButton 风格)
                             ServerControlButton(
                                 isExecuting = isDispatching,
-                                onClick = { doTriggerTouch() }
+                                onClick = { doTriggerTouch() },
+                                enabled = currentNdefMessage != null
                             )
 
                             Spacer(modifier = Modifier.weight(0.8f))
@@ -479,12 +456,10 @@ fun MainScreen(
 
                         // ── 简约分散卡片：当前活跃 NDEF 负载与 Shizuku 状态胶囊条（右侧主屏极致极简，去繁存精） ──
                         Card(
+                            onClick = { sideMenuState.openDirectDetail(SideMenu.TOOLS, "payload") },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .clickable {
-                                    sideMenuState.openDirectDetail(SideMenu.TOOLS, "payload")
-                                },
+                                .padding(horizontal = 20.dp),
                             shape = RoundedCornerShape(22.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
@@ -521,7 +496,9 @@ fun MainScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = if (useDirectIntent)
+                                            text = if (payloadError != null) payloadError
+                                            else if (payloadResult == null) "正在解析 NDEF..."
+                                            else if (useDirectIntent)
                                                 "显式 Intent 穿透就绪 (免 Shizuku) · ${recordsInfo.size} 条 Record"
                                             else if (isShizukuRunning && isShizukuPermissionGranted)
                                                 "UID 2000 就绪 · 包含 ${recordsInfo.size} 条 Record"
@@ -564,6 +541,8 @@ fun MainScreen(
                             appendLog("已选择本地 NDEF: $name")
                         },
                         recordsInfo = recordsInfo,
+                        payloadError = payloadError,
+                        isLoadingPayload = payloadResult == null,
                         useDirectIntent = useDirectIntent,
                         onUseDirectIntentChange = { uiPreferencesViewModel?.setUseDirectIntent(it) },
                         colorBag = colorBag,

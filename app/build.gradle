@@ -80,6 +80,7 @@ androidComponents {
 }
 
 dependencies {
+    testImplementation(libs.junit)
     coreLibraryDesugaring(libs.google.desugar)
 
     implementation(libs.androidx.activity)

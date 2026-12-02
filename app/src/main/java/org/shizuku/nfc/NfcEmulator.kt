@@ -48,14 +48,7 @@ object NfcEmulator {
      * 从 HEX 字符串解析 NdefMessage
      */
     fun parseNdefHex(hex: String): NdefMessage {
-        val clean = hex.replace("[^0-9a-fA-F]".toRegex(), "")
-        require(clean.length % 2 == 0) { "HEX 字符串长度必须为偶数" }
-        val data = ByteArray(clean.length / 2)
-        for (i in 0 until clean.length step 2) {
-            data[i / 2] = ((Character.digit(clean[i], 16) shl 4) +
-                    Character.digit(clean[i + 1], 16)).toByte()
-        }
-        return NdefMessage(data)
+        return NdefMessage(decodeNdefHex(hex))
     }
 
     /**

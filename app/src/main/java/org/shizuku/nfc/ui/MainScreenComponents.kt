@@ -98,6 +98,8 @@ fun RowClick(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(
                 if (selected) {
                     if (colorBag.useM3Color) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
@@ -150,7 +152,8 @@ fun RowClick(
 fun ServerControlButton(
     isExecuting: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val buttonColor by animateColorAsState(
         targetValue = if (isExecuting) Color(0xFF29B6F6) else Color(0xFF81C784),
@@ -160,6 +163,7 @@ fun ServerControlButton(
 
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled && !isExecuting,
         modifier = modifier.size(width = 210.dp, height = 48.dp),
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(2.dp, buttonColor),
