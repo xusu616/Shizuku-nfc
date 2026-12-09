@@ -1,4 +1,4 @@
-> 📦 **Release 下载提示**：请前往对应的 GitLab 仓库查看或下载 Release（GitHub 端暂不重复上传）👉 [https://gitlab.com/xusu616/Shizuku-nfc/-/releases](https://gitlab.com/xusu616/Shizuku-nfc/-/releases) （[GitLab 仓库主页](https://gitlab.com/xusu616/Shizuku-nfc)）
+>下载：https://github.com/xusu616/Shizuku-nfc/releases
 
 # Shizuku-nfc (支付宝“碰一下”免 Root NFC 事件模拟器)
 
