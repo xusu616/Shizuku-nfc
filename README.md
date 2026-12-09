@@ -6,18 +6,18 @@
 
 ---
 
-## 🌟 核心原理解析
+## ....
 
-### 为什么常规方案不可行？
+### shell不能直接构造复杂的nfc事件
 1. `am start -a android.nfc.action.NDEF_DISCOVERED -d "..."` 只会打开支付宝首页，因为支付宝 `20002153` 碰一下引擎强制校验 Intent 中的 `NfcAdapter.EXTRA_NDEF_MESSAGES` (`Parcelable[]`) 和 `NfcAdapter.EXTRA_TAG` (`Tag`)。
-2. 直接 `am start` 跳转 `alipays://platformapi/startapp?appId=20002153...` 或 `20000067` 均会报错或 404。
+2. 直接 `am start` 跳转 `alipays://platformapi/startapp?appId=20002153...` 或 `20000067` 均会报错或 404
 
-### 本项目的破解方案
+### 本项目方案
 - 支付宝通过 `Tag` 对象校验 NFC 底层技术类型（要求包含 `TagTechnology.NFC_A` 与 `TagTechnology.NDEF`）以及 NDEF 负载。
 - 本项目通过反射调用 `android.nfc.Tag.createMockTag(byte[] id, int[] techList, Bundle[] techExtras)` 构造合法虚拟标签：
   - `techList`: `TagTechnology.NFC_A (1)` 与 `TagTechnology.NDEF (6)`。
   - `techExtras`: NFC-A 注入 `sak (0x08)` 和 `atqa (0x44, 0x00)`；NDEF 注入 `ndefmsg` (`NdefMessage`)、`ndefmaxlength (1024)`、`ndefcardstate (2)`、`ndeftype (2)`。
-- 通过 Shizuku 包装的系统服务 Binder (`ShizukuBinderWrapper(SystemServiceHelper.getSystemService("nfc"))`) 反射调用 `INfcAdapter.dispatch(Tag)`，完成系统级 NFC 硬件刷卡事件注入，系统将自动打包完整带校验的 Intent 唤醒支付宝并跳转至约炮营/碰一下小程序！
+- 通过 Shizuku 包装的系统服务 Binder (`ShizukuBinderWrapper(SystemServiceHelper.getSystemService("nfc"))`) 反射调用 `INfcAdapter.dispatch(Tag)`，完成系统级 NFC 硬件刷卡事件注入，系统将自动打包完整带校验的 Intent 唤醒支付宝并跳转至约炮营/碰一下小程序
 
 ---
 
@@ -54,7 +54,12 @@
 - **Gradle**: 9.3.0
 - **Android SDK**: CompileSdk 36, MinSdk 26
 - **构建命令**:
-  ```bash
+  ```powershell
   ./gradlew assembleDebug
+  #或者assembleRelease
   ```
   产物位于 `app/build/outputs/apk/debug/app-debug.apk`。
+  #怎么什么都说一句😅😅
+
+  
+
