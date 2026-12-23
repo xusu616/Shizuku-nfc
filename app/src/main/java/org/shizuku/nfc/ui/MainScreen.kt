@@ -136,30 +136,37 @@ fun MainScreen(
         }
     }
 
-    // A changed selection owns a fresh result; old messages cannot be dispatched while loading.
-    var payloadResult by remember(selectedMode, customHexInput, customUriInput, selectedFileUri) {
+    // Memory-only payloads resolve atomically; file results belong to their source,
+    // so switching modes never clears a previously resolved source.
+    val defaultPayload = remember { Result.success(NfcEmulator.createDefaultAlipayNdefMessage()) }
+    var assetPayload by remember { mutableStateOf<Result<android.nfc.NdefMessage>?>(null) }
+    LaunchedEffect(context) {
+        assetPayload = withContext(Dispatchers.IO) {
+            runCatching { NfcEmulator.loadFromAssets(context) }
+        }
+    }
+    var filePayload by remember(selectedFileUri) {
         mutableStateOf<Result<android.nfc.NdefMessage>?>(null)
     }
-    LaunchedEffect(selectedMode, customHexInput, customUriInput, selectedFileUri) {
-        val mode = selectedMode
-        val hex = customHexInput
-        val uriInput = customUriInput
-        val uri = selectedFileUri
-        payloadResult = withContext(Dispatchers.IO) {
+    LaunchedEffect(selectedFileUri) {
+        val uri = selectedFileUri ?: return@LaunchedEffect
+        filePayload = withContext(Dispatchers.IO) {
             runCatching {
-                when (mode) {
-                    PayloadMode.DEFAULT_ALIPAY -> NfcEmulator.createDefaultAlipayNdefMessage()
-                    PayloadMode.ASSET_FILE -> NfcEmulator.loadFromAssets(context)
-                    PayloadMode.LOCAL_FILE -> {
-                        requireNotNull(uri) { "请选择 .ndef 文件" }
-                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                            ?: throw java.io.IOException("无法打开所选 NDEF 文件")
-                        NfcEmulator.parseNdefBytes(bytes)
-                    }
-                    PayloadMode.CUSTOM_HEX -> NfcEmulator.parseNdefHex(hex)
-                    PayloadMode.CUSTOM_URI -> NfcEmulator.createUriNdefMessage(uriInput)
-                }
+                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    ?: throw java.io.IOException("无法打开所选 NDEF 文件")
+                NfcEmulator.parseNdefBytes(bytes)
             }
+        }
+    }
+    val payloadResult = remember(selectedMode, customHexInput, customUriInput, selectedFileUri, assetPayload, filePayload) {
+        when (selectedMode) {
+            PayloadMode.DEFAULT_ALIPAY -> defaultPayload
+            PayloadMode.ASSET_FILE -> assetPayload
+            PayloadMode.LOCAL_FILE -> if (selectedFileUri == null) {
+                Result.failure(IllegalArgumentException("请选择 .ndef 文件"))
+            } else filePayload
+            PayloadMode.CUSTOM_HEX -> runCatching { NfcEmulator.parseNdefHex(customHexInput) }
+            PayloadMode.CUSTOM_URI -> runCatching { NfcEmulator.createUriNdefMessage(customUriInput) }
         }
     }
     val currentNdefMessage = payloadResult?.getOrNull()

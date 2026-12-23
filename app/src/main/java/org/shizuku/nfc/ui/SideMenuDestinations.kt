@@ -6,6 +6,12 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -235,60 +241,69 @@ fun PayloadDestinationScreen(
                 }
             }
 
-            // 文件选择输入
-            if (selectedMode == PayloadMode.LOCAL_FILE) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = selectedFileName ?: "未选择文件",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Button(onClick = { filePickerLauncher.launch("*/*") }) {
-                            Text("浏览选择")
+            AnimatedContent(
+                targetState = selectedMode,
+                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                label = "payloadEditor"
+            ) { editorMode ->
+                Column {
+                    // 文件选择输入
+                    if (editorMode == PayloadMode.LOCAL_FILE) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = selectedFileName ?: "未选择文件",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Button(onClick = { filePickerLauncher.launch("*/*") }) {
+                                    Text("浏览选择")
+                                }
+                            }
                         }
                     }
+
+                    // HEX 输入框
+                    if (editorMode == PayloadMode.CUSTOM_HEX) {
+                        OutlinedTextField(
+                            value = customHex,
+                            onValueChange = onHexChange,
+                            label = { Text("输入 16 进制字符串") },
+                            modifier = Modifier.fillMaxWidth(),
+                            textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            placeholder = { Text("如: D1012C5402656E...") },
+                            maxLines = 4
+                        )
+                    }
+
+                    if (editorMode == PayloadMode.CUSTOM_URI) {
+                        OutlinedTextField(
+                            value = customUri,
+                            onValueChange = onUriChange,
+                            label = { Text("NFC URL / Scheme") },
+                            placeholder = { Text("https://example.com 或 alipay://nfc/app") },
+                            supportingText = { Text("生成标准 NDEF URI Record；直接派发时由系统匹配应用") },
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri
+                            ),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
                 }
-            }
-
-            // HEX 输入框
-            if (selectedMode == PayloadMode.CUSTOM_HEX) {
-                OutlinedTextField(
-                    value = customHex,
-                    onValueChange = onHexChange,
-                    label = { Text("输入 16 进制字符串") },
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    placeholder = { Text("如: D1012C5402656E...") },
-                    maxLines = 4
-                )
-            }
-
-            if (selectedMode == PayloadMode.CUSTOM_URI) {
-                OutlinedTextField(
-                    value = customUri,
-                    onValueChange = onUriChange,
-                    label = { Text("NFC URL / Scheme") },
-                    placeholder = { Text("https://example.com 或 alipay://nfc/app") },
-                    supportingText = { Text("生成标准 NDEF URI Record；直接派发时由系统匹配应用") },
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri
-                    ),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
 
             // Records Breakdown
@@ -300,6 +315,7 @@ fun PayloadDestinationScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .animateContentSize(tween(220))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
