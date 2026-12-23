@@ -156,6 +156,10 @@ fun PayloadDestinationScreen(
     isLoadingPayload: Boolean = false,
     customUri: String = "",
     onUriChange: (String) -> Unit = {},
+    payloadHint: String? = null,
+    nfcReaderStatus: String = "",
+    scanRequested: Boolean = false,
+    onScanRequestedChange: (Boolean) -> Unit = {},
     onBack: () -> Unit
 ) {
     val motion = LocalSpringSettings.current
@@ -203,7 +207,8 @@ fun PayloadDestinationScreen(
                 PayloadMode.ASSET_FILE to "约炮营提取包 (xiaoyuanpao.ndef)",
                 PayloadMode.LOCAL_FILE to "本地自定义 .ndef 文件",
                 PayloadMode.CUSTOM_HEX to "自定义 HEX 16 进制字节串",
-                PayloadMode.CUSTOM_URI to "NFC URL / Scheme"
+                PayloadMode.CUSTOM_URI to "NFC URL / Scheme",
+                PayloadMode.NFC_TAG to "靠近 NFC 标签读取"
             )
 
             PayloadSourceSelector(modes, selectedMode, onModeChange)
@@ -218,6 +223,21 @@ fun PayloadDestinationScreen(
                 label = "payloadEditor"
             ) { editorMode ->
                 Column {
+                    if (editorMode == PayloadMode.NFC_TAG) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(nfcReaderStatus, style = MaterialTheme.typography.bodyMedium)
+                                Text("读取成功后会在下方显示解析结果，并作为当前载荷。", style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(onClick = { onScanRequestedChange(!scanRequested) }) {
+                                    Text(if (scanRequested) "停止读取" else "开始读取")
+                                }
+                            }
+                        }
+                    }
+
                     // 文件选择输入
                     if (editorMode == PayloadMode.LOCAL_FILE) {
                         Card(
@@ -294,6 +314,7 @@ fun PayloadDestinationScreen(
                         text = when {
                             isLoadingPayload -> "正在解析 NDEF..."
                             payloadError != null -> payloadError
+                            payloadHint != null -> payloadHint
                             else -> "解析结果 (${recordsInfo.size} 条 Record):"
                         },
                         style = MaterialTheme.typography.titleSmall,

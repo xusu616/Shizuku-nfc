@@ -168,6 +168,8 @@ object NfcEmulator {
             val intent = Intent(NfcAdapter.ACTION_NDEF_DISCOVERED).apply {
                 if (uri != null) {
                     data = uri
+                } else {
+                    type = firstRecord?.toMimeType()
                 }
                 setPackage(targetPackage)
                 putExtra(NfcAdapter.EXTRA_TAG, tag)

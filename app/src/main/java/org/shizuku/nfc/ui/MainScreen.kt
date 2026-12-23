@@ -67,7 +67,8 @@ enum class PayloadMode {
     ASSET_FILE,
     LOCAL_FILE,
     CUSTOM_HEX,
-    CUSTOM_URI
+    CUSTOM_URI,
+    NFC_TAG
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,6 +121,12 @@ fun MainScreen(
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
     var selectedFileName by remember { mutableStateOf<String?>(null) }
 
+    var scannedPayload by remember { mutableStateOf<Result<android.nfc.NdefMessage>?>(null) }
+    var scanRequested by remember { mutableStateOf(true) }
+    val nfcReaderState = rememberNfcTagReader(
+        enabled = scanRequested && selectedMode == PayloadMode.NFC_TAG && sideMenuState.detailRoute == "payload"
+    ) { result -> scannedPayload = result }
+
     val logs = remember { mutableStateListOf<String>() }
     val logListState = rememberLazyListState()
 
@@ -156,7 +163,7 @@ fun MainScreen(
             }
         }
     }
-    val payloadResult = remember(selectedMode, customHexInput, customUriInput, selectedFileUri, assetPayload, filePayload) {
+    val payloadResult = remember(selectedMode, customHexInput, customUriInput, selectedFileUri, assetPayload, filePayload, scannedPayload) {
         when (selectedMode) {
             PayloadMode.DEFAULT_ALIPAY -> defaultPayload
             PayloadMode.ASSET_FILE -> assetPayload
@@ -165,6 +172,7 @@ fun MainScreen(
             } else filePayload
             PayloadMode.CUSTOM_HEX -> runCatching { NfcEmulator.parseNdefHex(customHexInput) }
             PayloadMode.CUSTOM_URI -> runCatching { NfcEmulator.createUriNdefMessage(customUriInput) }
+            PayloadMode.NFC_TAG -> scannedPayload
         }
     }
     val currentNdefMessage = payloadResult?.getOrNull()
@@ -187,6 +195,7 @@ fun MainScreen(
             PayloadMode.LOCAL_FILE -> "本地文件: ${selectedFileName ?: "未选择"}"
             PayloadMode.CUSTOM_HEX -> "自定义 HEX 16 进制字节流"
             PayloadMode.CUSTOM_URI -> "自定义 NFC URL / Scheme"
+            PayloadMode.NFC_TAG -> "NFC 标签读取载荷"
         }
     }
 
@@ -197,7 +206,7 @@ fun MainScreen(
     fun doTriggerTouch() {
         if (isDispatching) return
         val message = currentNdefMessage ?: return
-        val targetPackage = if (selectedMode == PayloadMode.CUSTOM_URI) null else NfcEmulator.DEFAULT_ALIPAY_PKG
+        val targetPackage = if (selectedMode == PayloadMode.CUSTOM_URI || selectedMode == PayloadMode.NFC_TAG) null else NfcEmulator.DEFAULT_ALIPAY_PKG
         isDispatching = true
         coroutineScope.launch {
             try {
@@ -508,6 +517,7 @@ fun MainScreen(
                                         )
                                         Text(
                                             text = if (payloadError != null) payloadError
+                                            else if (selectedMode == PayloadMode.NFC_TAG && payloadResult == null) "请进入载荷配置，靠近 NFC 标签读取"
                                             else if (payloadResult == null) "正在解析 NDEF..."
                                             else if (useDirectIntent)
                                                 "显式 Intent 穿透就绪 (免 Shizuku) · ${recordsInfo.size} 条 Record"
@@ -542,7 +552,10 @@ fun MainScreen(
                     )
                     "payload" -> PayloadDestinationScreen(
                         selectedMode = selectedMode,
-                        onModeChange = { selectedMode = it },
+                        onModeChange = {
+                            selectedMode = it
+                            if (it == PayloadMode.NFC_TAG) scanRequested = true
+                        },
                         customUri = customUriInput,
                         onUriChange = { customUriInput = it },
                         customHex = customHexInput,
@@ -555,7 +568,11 @@ fun MainScreen(
                         },
                         recordsInfo = recordsInfo,
                         payloadError = payloadError,
-                        isLoadingPayload = payloadResult == null,
+                        isLoadingPayload = payloadResult == null && selectedMode != PayloadMode.NFC_TAG,
+                        payloadHint = if (selectedMode == PayloadMode.NFC_TAG && scannedPayload == null) nfcReaderState.message else null,
+                        nfcReaderStatus = nfcReaderState.message,
+                        scanRequested = scanRequested,
+                        onScanRequestedChange = { scanRequested = it },
                         useDirectIntent = useDirectIntent,
                         onUseDirectIntentChange = { uiPreferencesViewModel?.setUseDirectIntent(it) },
                         colorBag = colorBag,

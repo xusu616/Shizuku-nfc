@@ -8,7 +8,7 @@
     <string name="guide_trigger_title">One-click Touch Injection</string>
     <string name="guide_trigger_body">Tap the central capsule button to simulate an authentic NFC Touch event, dispatching directly to Alipay.</string>
     <string name="guide_payload_title">NDEF Payload Management</string>
-    <string name="guide_payload_body">Switch between built-in Alipay axdk, extracted ndef assets, local .ndef files, raw HEX strings, or NFC URLs / schemes.</string>
+    <string name="guide_payload_body">Switch between built-in Alipay axdk, extracted ndef assets, local .ndef files, raw HEX strings, NFC URLs / schemes, or NDEF contents read from nearby NFC tags.</string>
     <string name="guide_permissions_title">Shizuku &amp; System Permissions</string>
     <string name="guide_permissions_body">Check Shizuku service status, UID 2000 authorization, and system NFC stack integration.</string>
     <string name="guide_skip">Skip</string>
