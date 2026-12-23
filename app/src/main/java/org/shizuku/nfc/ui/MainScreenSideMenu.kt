@@ -1,8 +1,6 @@
 package org.shizuku.nfc.ui
 
 import androidx.compose.animation.*
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -31,19 +29,17 @@ fun LinkSideMenu(
     springAnimation: Boolean = true,
     selectedRoute: String? = null,
 ) {
+    val motion = LocalSpringSettings.current
     Box {
         AnimatedVisibility(
             visible = visible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = if (springAnimation) spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessLow
-                ) else tween(300)
+                animationSpec = if (springAnimation) motion.spec() else tween(300)
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = tween(300),
+                animationSpec = if (springAnimation) motion.spec() else tween(300),
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.TopStart)
         ) {
@@ -124,19 +120,17 @@ fun GearSideMenu(
     springAnimation: Boolean = true,
     selectedRoute: String? = null,
 ) {
+    val motion = LocalSpringSettings.current
     Box {
         AnimatedVisibility(
             visible = visible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = if (springAnimation) spring(
-                    dampingRatio = Spring.DampingRatioLowBouncy,
-                    stiffness = Spring.StiffnessLow
-                ) else tween(300)
+                animationSpec = if (springAnimation) motion.spec() else tween(300)
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = tween(300),
+                animationSpec = if (springAnimation) motion.spec() else tween(300),
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.TopStart)
         ) {

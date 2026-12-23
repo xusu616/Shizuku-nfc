@@ -112,4 +112,20 @@ class UiPreferencesViewModel(application: Application) : AndroidViewModel(applic
 
     fun getUseDirectIntent(): Boolean =
         UiPreferences.getUseDirectIntent(prefs)
+
+    private val _springSettings = MutableStateFlow(UiPreferences.getSpringSettings(prefs))
+    val springSettings = _springSettings.asStateFlow()
+
+    fun setSpringDampingRatio(value: Float) {
+        updateSpringSettings(_springSettings.value.copy(dampingRatio = value))
+    }
+
+    fun setSpringStiffness(value: Float) {
+        updateSpringSettings(_springSettings.value.copy(stiffness = value))
+    }
+
+    private fun updateSpringSettings(settings: SpringSettings) {
+        UiPreferences.setSpringSettings(prefs, settings)
+        _springSettings.value = settings
+    }
 }

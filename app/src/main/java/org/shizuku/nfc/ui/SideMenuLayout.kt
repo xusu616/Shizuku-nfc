@@ -4,9 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,12 +47,13 @@ fun SideMenuLayout(
     mainContent: @Composable (startPadding: Dp) -> Unit,
     detailContent: @Composable (route: String, expanded: Boolean, onBack: () -> Unit) -> Unit,
 ) {
+    val motion = LocalSpringSettings.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val expanded = maxWidth >= 600.dp
         val mainStartPadding by animateDpAsState(
             targetValue = if (expanded && state.isOpen) GlassSideMenuWidth else railPadding,
-            animationSpec = if (state.isOpen && springAnimation) {
-                spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow)
+            animationSpec = if (springAnimation) {
+                motion.spec()
             } else tween(300),
             label = "sideMenuContentPadding",
         )
@@ -87,15 +86,17 @@ fun SideMenuLayout(
                 transitionSpec = {
                     val entering = slideInHorizontally(
                         animationSpec = if (springAnimation) {
-                            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+                            motion.spec()
                         } else tween(300),
                         initialOffsetX = { it },
                     ) + fadeIn(tween(300))
                     val exiting = slideOutHorizontally(
-                        animationSpec = tween(300),
+                        animationSpec = if (springAnimation) motion.spec() else tween(300),
                         targetOffsetX = { if (targetState == null) it else -it / 4 },
                     ) + fadeOut(tween(300))
-                    (entering togetherWith exiting).using(SizeTransform(clip = false))
+                    (entering togetherWith exiting).using(SizeTransform(clip = false) { _, _ ->
+                        if (springAnimation) motion.spec() else tween(300)
+                    })
                 },
                 modifier = Modifier.fillMaxSize(),
                 label = "sideMenuDetail",

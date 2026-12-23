@@ -2,8 +2,6 @@ package org.shizuku.nfc.ui
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -47,10 +45,8 @@ import org.shizuku.nfc.R
 import java.text.SimpleDateFormat
 import java.util.*
 
-fun <T> telegramSpringSpec() = spring<T>(
-    dampingRatio = 0.5f,
-    stiffness = Spring.StiffnessMediumLow
-)
+@Composable
+fun <T> telegramSpringSpec() = LocalSpringSettings.current.spec<T>()
 
 @Composable
 fun MenuButton(

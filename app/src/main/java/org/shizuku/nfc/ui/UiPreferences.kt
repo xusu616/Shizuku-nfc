@@ -76,4 +76,22 @@ object UiPreferences {
     fun setUseDirectIntent(prefs: SharedPreferences, value: Boolean) {
         prefs.edit { putBoolean(PREF_KEY_USE_DIRECT_INTENT, value) }
     }
+
+    private const val PREF_KEY_SPRING_DAMPING = "springDampingRatio"
+    private const val PREF_KEY_SPRING_STIFFNESS = "springStiffness"
+
+    fun getSpringSettings(prefs: SharedPreferences): SpringSettings {
+        val defaults = SpringSettings()
+        return SpringSettings(
+            dampingRatio = prefs.getFloat(PREF_KEY_SPRING_DAMPING, defaults.dampingRatio),
+            stiffness = prefs.getFloat(PREF_KEY_SPRING_STIFFNESS, defaults.stiffness)
+        )
+    }
+
+    fun setSpringSettings(prefs: SharedPreferences, settings: SpringSettings) {
+        prefs.edit {
+            putFloat(PREF_KEY_SPRING_DAMPING, settings.dampingRatio)
+            putFloat(PREF_KEY_SPRING_STIFFNESS, settings.stiffness)
+        }
+    }
 }

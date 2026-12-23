@@ -1,7 +1,6 @@
 package org.shizuku.nfc.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -31,6 +30,7 @@ internal fun PayloadSourceSelector(
     selectedMode: PayloadMode,
     onModeChange: (PayloadMode) -> Unit
 ) {
+    val motion = LocalSpringSettings.current
     val rowBounds = remember { mutableStateMapOf<PayloadMode, Rect>() }
     val accent = MaterialTheme.colorScheme.primary
     // Black/white inversion guarantees readable contrast even with wallpaper accents.
@@ -64,8 +64,8 @@ internal fun PayloadSourceSelector(
         }
 
         rowBounds[selectedMode]?.let { bounds ->
-            val top by animateFloatAsState(bounds.top, tween(260), label = "payloadHighlightTop")
-            val bottom by animateFloatAsState(bounds.bottom, tween(260), label = "payloadHighlightBottom")
+            val top by animateFloatAsState(bounds.top, motion.spec(), label = "payloadHighlightTop")
+            val bottom by animateFloatAsState(bounds.bottom, motion.spec(), label = "payloadHighlightBottom")
             // A single moving mask paints both the background and its inverted content.
             // Text changes color exactly where the box passes, including during rapid taps.
             Column(

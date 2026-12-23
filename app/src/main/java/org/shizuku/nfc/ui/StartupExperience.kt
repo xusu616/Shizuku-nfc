@@ -69,6 +69,7 @@ fun StartupExperience(
     colorBag: ColorBag = ColorBag(),
     onReady: () -> Unit = {}
 ) {
+    val motion = LocalSpringSettings.current
     WallpaperControlsTheme(colorBag) {
     val visibility = remember { MutableTransitionState(false) }
     visibility.targetState = state.guideVisible
@@ -81,8 +82,8 @@ fun StartupExperience(
         Dialog(onDismissRequest = state::finishGuide) {
             AnimatedVisibility(
                 visibleState = visibility,
-                enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.94f),
-                exit = fadeOut(tween(180)) + scaleOut(targetScale = 0.96f),
+                enter = fadeIn(tween(220)) + scaleIn(animationSpec = motion.spec(), initialScale = 0.94f),
+                exit = fadeOut(tween(180)) + scaleOut(animationSpec = motion.spec(), targetScale = 0.96f),
             ) {
                 Surface(
                     shape = RoundedCornerShape(28.dp),
@@ -110,8 +111,9 @@ fun StartupExperience(
                                 targetState = state.page,
                                 transitionSpec = {
                                     val direction = if (targetState > initialState) 1 else -1
-                                    (slideInHorizontally(tween(320)) { direction * it / 3 } + fadeIn()) togetherWith
-                                            (slideOutHorizontally(tween(320)) { -direction * it / 3 } + fadeOut())
+                                    ((slideInHorizontally(motion.spec()) { direction * it / 3 } + fadeIn()) togetherWith
+                                            (slideOutHorizontally(motion.spec()) { -direction * it / 3 } + fadeOut()))
+                                        .using(SizeTransform { _, _ -> motion.spec() })
                                 },
                                 label = "guidePageAnimation",
                             ) { page ->

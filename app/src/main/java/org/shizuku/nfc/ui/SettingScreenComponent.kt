@@ -57,7 +57,8 @@ fun SliderRow(
     sliderDescription: String,
     rememberedSliderPosition: Float,
     onSliderValueChange: (Float) -> Unit,
-    colorBag: ColorBag = ColorBag()
+    colorBag: ColorBag = ColorBag(),
+    valueLabel: (Float) -> String = { "${it.toInt()} dp" }
 ) {
     var sliderPosition by remember(rememberedSliderPosition) { mutableFloatStateOf(rememberedSliderPosition) }
 
@@ -74,7 +75,7 @@ fun SliderRow(
             ) {
                 Text(text = sliderTitle, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    text = "${sliderPosition.toInt()} dp",
+                    text = valueLabel(sliderPosition),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )

@@ -47,6 +47,7 @@ import org.shizuku.nfc.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 /**
  * 独立的系统注入控制台日志页面（拆为独立页面，完全解决右屏杂乱问题）
@@ -157,6 +158,7 @@ fun PayloadDestinationScreen(
     onUriChange: (String) -> Unit = {},
     onBack: () -> Unit
 ) {
+    val motion = LocalSpringSettings.current
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
@@ -208,7 +210,11 @@ fun PayloadDestinationScreen(
 
             AnimatedContent(
                 targetState = selectedMode,
-                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                transitionSpec = {
+                    (fadeIn(tween(180)) togetherWith fadeOut(tween(120))).using(
+                        androidx.compose.animation.SizeTransform { _, _ -> motion.spec() }
+                    )
+                },
                 label = "payloadEditor"
             ) { editorMode ->
                 Column {
@@ -280,7 +286,7 @@ fun PayloadDestinationScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .animateContentSize(tween(220))
+                        .animateContentSize(motion.spec())
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -633,6 +639,8 @@ fun UiSettingsDestinationScreen(
         mutableStateOf(uiPreferencesViewModel?.getExperimentalHaze() ?: UiPreferences.getExperimentalHaze(prefs))
     }
 
+    val springSettings = LocalSpringSettings.current
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -718,6 +726,30 @@ fun UiSettingsDestinationScreen(
                     sideMenuSpringAnimation = it
                     uiPreferencesViewModel?.setSideMenuSpringAnimation(it)
                 }
+            )
+
+            SliderRow(
+                sliderStep = SpringSettings.DAMPING_STEPS,
+                minSlideValue = SpringSettings.MIN_DAMPING,
+                maxSlideValue = SpringSettings.MAX_DAMPING,
+                sliderTitle = "全局弹簧阻尼",
+                sliderDescription = "越小回弹越明显，越大越平稳；默认 0.75，全局共用",
+                rememberedSliderPosition = springSettings.dampingRatio,
+                onSliderValueChange = { uiPreferencesViewModel?.setSpringDampingRatio((it * 100).roundToInt() / 100f) },
+                valueLabel = { String.format(java.util.Locale.ROOT, "%.2f", it) },
+                colorBag = colorBag
+            )
+
+            SliderRow(
+                sliderStep = SpringSettings.STIFFNESS_STEPS,
+                minSlideValue = SpringSettings.MIN_STIFFNESS,
+                maxSlideValue = SpringSettings.MAX_STIFFNESS,
+                sliderTitle = "全局弹簧刚度",
+                sliderDescription = "越大运动越快，越小越柔和；默认 200，全局共用",
+                rememberedSliderPosition = springSettings.stiffness,
+                onSliderValueChange = { uiPreferencesViewModel?.setSpringStiffness(it.roundToInt().toFloat()) },
+                valueLabel = { it.roundToInt().toString() },
+                colorBag = colorBag
             )
 
             SwitchPrefRow(

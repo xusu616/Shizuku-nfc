@@ -9,10 +9,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -88,6 +86,7 @@ fun MainScreen(
     updateViewModel: UpdatePromptViewModel? = if (LocalInspectionMode.current) null else viewModel()
 ) {
     val context = LocalContext.current
+    val motion = LocalSpringSettings.current
     val coroutineScope = rememberCoroutineScope()
     val timeFormat = remember { SimpleDateFormat("HH:mm:ss.SSS", Locale.getDefault()) }
 
@@ -312,14 +311,17 @@ fun MainScreen(
 
     val railPadding by animateDpAsState(
         targetValue = if (railVisible) 64.dp else 0.dp,
+        animationSpec = motion.spec(),
         label = "RailPadding"
     )
     val barVisibleRotation by animateFloatAsState(
         targetValue = if (railVisible) 180f else 0f,
+        animationSpec = motion.spec(),
         label = "BarVisibleRotation"
     )
     val gearRotation by animateFloatAsState(
         targetValue = if (sideMenuState.isOpen) 180f else 0f,
+        animationSpec = motion.spec(),
         label = "GearRotation"
     )
     val cornerRadius = getRadius()
@@ -367,11 +369,11 @@ fun MainScreen(
             visible = railVisible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = tween(300)
+                animationSpec = motion.spec()
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = tween(300)
+                animationSpec = motion.spec()
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.CenterStart)
         ) {

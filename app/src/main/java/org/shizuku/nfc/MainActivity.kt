@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.shizuku.nfc.ui.LocalSpringSettings
 import org.shizuku.nfc.ui.MainScreen
 import org.shizuku.nfc.ui.ShizukuNfcTheme
 import org.shizuku.nfc.ui.UiPreferencesViewModel
@@ -106,18 +107,21 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                WallpaperControlsTheme(colorBag = colorBag) {
-                    MainScreen(
-                        isShizukuRunning = isShizukuRunning,
-                        isShizukuPermissionGranted = isShizukuPermissionGranted,
-                        shizukuVersion = shizukuVersion,
-                        onRequestPermission = {
-                            requestShizukuPermission()
-                        },
-                        uiPreferencesViewModel = uiPreferencesViewModel,
-                        wallpaperViewModel = wallpaperViewModel,
-                        providedColorBag = colorBag
-                    )
+                val springSettings by uiPreferencesViewModel.springSettings.collectAsState()
+                CompositionLocalProvider(LocalSpringSettings provides springSettings) {
+                    WallpaperControlsTheme(colorBag = colorBag) {
+                        MainScreen(
+                            isShizukuRunning = isShizukuRunning,
+                            isShizukuPermissionGranted = isShizukuPermissionGranted,
+                            shizukuVersion = shizukuVersion,
+                            onRequestPermission = {
+                                requestShizukuPermission()
+                            },
+                            uiPreferencesViewModel = uiPreferencesViewModel,
+                            wallpaperViewModel = wallpaperViewModel,
+                            providedColorBag = colorBag
+                        )
+                    }
                 }
             }
         }
