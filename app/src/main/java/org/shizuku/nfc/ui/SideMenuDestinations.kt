@@ -204,42 +204,7 @@ fun PayloadDestinationScreen(
                 PayloadMode.CUSTOM_URI to "NFC URL / Scheme"
             )
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                modes.forEach { (mode, title) ->
-                    val isSelected = selectedMode == mode
-                    Card(
-                        onClick = { onModeChange(mode) },
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected)
-                                MaterialTheme.colorScheme.primaryContainer
-                            else
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                        ),
-                        border = if (isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { onModeChange(mode) }
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                    }
-                }
-            }
+            PayloadSourceSelector(modes, selectedMode, onModeChange)
 
             AnimatedContent(
                 targetState = selectedMode,
