@@ -16,7 +16,7 @@ import org.shizuku.nfc.R
 
 /**
  * 链接与工具侧抽屉（完全对齐 shizuku-ftp/LinkSideMenu）
- * 包含独立的日志控制台、NDEF 负载配置、引导与更新
+ * 包含独立的日志控制台、引导与更新
  */
 @Composable
 fun LinkSideMenu(
@@ -74,16 +74,7 @@ fun LinkSideMenu(
                         onClick = { onMenuClick("logs") }
                     )
 
-                    // 2. 独立 NDEF 负载配置入口
-                    RowClick(
-                        icon = R.drawable.connectsetting,
-                        text = "NDEF 目标负载",
-                        selected = selectedRoute == "payload",
-                        colorBag = colorBag,
-                        onClick = { onMenuClick("payload") }
-                    )
-
-                    // 3. 快速入门引导
+                    // 2. 快速入门引导
                     RowClick(
                         icon = R.drawable.refresh,
                         text = "快速入门引导",
@@ -92,7 +83,7 @@ fun LinkSideMenu(
                         onClick = { onMenuClick("guide") }
                     )
 
-                    // 4. 检查版本更新
+                    // 3. 检查版本更新
                     RowClick(
                         icon = R.drawable.outline_cloud_download_24,
                         text = "检查版本更新",
