@@ -1,8 +1,8 @@
 package org.shizuku.nfc.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.luminance
 import org.shizuku.nfc.ui.data.ColorBag
 
 /**
@@ -11,23 +11,23 @@ import org.shizuku.nfc.ui.data.ColorBag
 @Composable
 internal fun WallpaperControlsTheme(colorBag: ColorBag, content: @Composable () -> Unit) {
     val base = MaterialTheme.colorScheme
-    val dark = isSystemInDarkTheme()
+    val dark = base.background.luminance() < 0.5f
     val accent = if (dark) colorBag.vibrant else colorBag.muted
-    val onAccent = if (dark) colorBag.darkMuted else colorBag.lightMuted
+    val onAccent = contrastingText(accent)
     val colors = if (colorBag.useM3Color) base else base.copy(
         primary = accent,
         onPrimary = onAccent,
         primaryContainer = colorBag.vibrant,
-        onPrimaryContainer = colorBag.darkMuted,
+        onPrimaryContainer = contrastingText(colorBag.vibrant),
         secondary = accent,
         onSecondary = onAccent,
         secondaryContainer = colorBag.vibrant,
-        onSecondaryContainer = colorBag.darkMuted,
+        onSecondaryContainer = contrastingText(colorBag.vibrant),
         tertiary = accent,
         onTertiary = onAccent,
         tertiaryContainer = colorBag.lightMuted,
-        onTertiaryContainer = colorBag.darkMuted,
+        onTertiaryContainer = contrastingText(colorBag.lightMuted),
         surfaceTint = accent,
     )
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors.withNeutralSurfaces(dark), content = content)
 }

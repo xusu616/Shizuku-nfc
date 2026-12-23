@@ -19,7 +19,6 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
@@ -35,7 +34,7 @@ internal fun PayloadSourceSelector(
     val rowBounds = remember { mutableStateMapOf<PayloadMode, Rect>() }
     val accent = MaterialTheme.colorScheme.primary
     // Black/white inversion guarantees readable contrast even with wallpaper accents.
-    val onAccent = if (accent.luminance() > 0.179f) Color.Black else Color.White
+    val onAccent = contrastingText(accent)
     val shape = RoundedCornerShape(16.dp)
 
     Box(Modifier.fillMaxWidth()) {

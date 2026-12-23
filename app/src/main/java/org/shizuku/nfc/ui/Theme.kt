@@ -87,7 +87,7 @@ fun ShizukuNfcTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = colorScheme.withNeutralSurfaces(darkTheme),
         shapes = AppShapes
     ) {
         Surface(color = MaterialTheme.colorScheme.background, content = content)

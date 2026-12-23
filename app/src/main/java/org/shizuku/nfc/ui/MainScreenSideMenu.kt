@@ -62,8 +62,8 @@ fun LinkSideMenu(
                         onClick = onClick,
                         modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.surfaceVariant else colorBag.vibrant,
-                            contentColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.onSurfaceVariant else colorBag.darkMuted
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
                         Text("关闭")
@@ -155,8 +155,8 @@ fun GearSideMenu(
                         onClick = onClick,
                         modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.surfaceVariant else colorBag.vibrant,
-                            contentColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.onSurfaceVariant else colorBag.darkMuted
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
                         Text("关闭")

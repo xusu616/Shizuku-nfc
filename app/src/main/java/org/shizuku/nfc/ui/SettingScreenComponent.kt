@@ -38,8 +38,8 @@ fun SwitchPrefRow(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.onPrimary else colorBag.darkMuted,
-                checkedTrackColor = if (colorBag.useM3Color) MaterialTheme.colorScheme.primary else colorBag.vibrant
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary
             )
         )
     }
