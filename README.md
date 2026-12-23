@@ -45,6 +45,7 @@
   - **提取文件**：内置 `assets/xiaoyuanpao-extracted.ndef` (154 字节完整载荷)
   - **本地选择**：支持选择手机存储中的任意 `.ndef` 原始二进制文件进行解析
   - **自定义 Hex**：支持手动粘贴 HEX 格式的 NDEF 字节串
+  - **NFC URL / Scheme**：输入网址或应用 Scheme，生成标准 NDEF URI Record；直接派发时由系统匹配目标应用
 - **控制台日志**：实时显示反射注入各阶段的详细输出。
 
 ---
