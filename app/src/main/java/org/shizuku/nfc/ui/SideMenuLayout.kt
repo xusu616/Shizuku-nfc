@@ -50,14 +50,14 @@ fun SideMenuLayout(
     val motion = LocalSpringSettings.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val expanded = maxWidth >= 600.dp
-        val mainStartPadding by animateDpAsState(
+        val mainStartInset by animateDpAsState(
             targetValue = if (expanded && state.isOpen) GlassSideMenuWidth else railPadding,
             animationSpec = if (springAnimation) {
                 motion.spec()
             } else tween(300),
             label = "sideMenuContentPadding",
         )
-        mainContent(mainStartPadding)
+        mainContent(mainStartInset)
 
         // 遮罩只压暗主屏幕，位于两栏下方，详情打开后不会覆盖其内容或拦截操作。
         AnimatedVisibility(

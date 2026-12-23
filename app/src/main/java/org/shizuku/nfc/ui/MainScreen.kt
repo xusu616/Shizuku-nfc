@@ -9,7 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -309,11 +308,8 @@ fun MainScreen(
         useM3Color = usrM3ToPickColors
     )
 
-    val railPadding by animateDpAsState(
-        targetValue = if (railVisible) 64.dp else 0.dp,
-        animationSpec = motion.spec(),
-        label = "RailPadding"
-    )
+    // SideMenuLayout owns the inset animation; pass an unanimated target here.
+    val railPadding = if (railVisible) 64.dp else 0.dp
     val barVisibleRotation by animateFloatAsState(
         targetValue = if (railVisible) 180f else 0f,
         animationSpec = motion.spec(),
@@ -426,11 +422,11 @@ fun MainScreen(
                     }
                 }
             },
-            mainContent = { mainStartPadding ->
+            mainContent = { mainStartInset ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(start = mainStartPadding)
+                        .animatedStartInset(mainStartInset)
                         .clip(RoundedCornerShape(topStart = cornerRadius, bottomStart = cornerRadius))
                         .background(MaterialTheme.colorScheme.background)
                 ) {
