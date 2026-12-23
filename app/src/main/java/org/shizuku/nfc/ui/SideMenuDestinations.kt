@@ -231,6 +231,11 @@ fun PayloadDestinationScreen(
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text(nfcReaderStatus, style = MaterialTheme.typography.bodyMedium)
                                 Text("读取成功后会在下方显示解析结果，并作为当前载荷。", style = MaterialTheme.typography.bodySmall)
+                                Text(
+                                    "手上没有实体的nfc卡，暂时没测试",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                                 OutlinedButton(onClick = { onScanRequestedChange(!scanRequested) }) {
                                     Text(if (scanRequested) "停止读取" else "开始读取")
                                 }
