@@ -147,6 +147,8 @@ fun PayloadDestinationScreen(
     colorBag: ColorBag = ColorBag(),
     payloadError: String? = null,
     isLoadingPayload: Boolean = false,
+    customUri: String = "",
+    onUriChange: (String) -> Unit = {},
     onBack: () -> Unit
 ) {
     val filePickerLauncher = rememberLauncherForActivityResult(
@@ -192,7 +194,8 @@ fun PayloadDestinationScreen(
                 PayloadMode.DEFAULT_ALIPAY to "支付宝碰一下 (axdk 官方)",
                 PayloadMode.ASSET_FILE to "约炮营提取包 (xiaoyuanpao.ndef)",
                 PayloadMode.LOCAL_FILE to "本地自定义 .ndef 文件",
-                PayloadMode.CUSTOM_HEX to "自定义 HEX 16 进制字节串"
+                PayloadMode.CUSTOM_HEX to "自定义 HEX 16 进制字节串",
+                PayloadMode.CUSTOM_URI to "NFC URL / Scheme"
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -273,6 +276,21 @@ fun PayloadDestinationScreen(
                 )
             }
 
+            if (selectedMode == PayloadMode.CUSTOM_URI) {
+                OutlinedTextField(
+                    value = customUri,
+                    onValueChange = onUriChange,
+                    label = { Text("NFC URL / Scheme") },
+                    placeholder = { Text("https://example.com 或 alipay://nfc/app") },
+                    supportingText = { Text("生成标准 NDEF URI Record；直接派发时由系统匹配应用") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri
+                    ),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
             // Records Breakdown
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -326,7 +344,7 @@ fun PayloadDestinationScreen(
                     )
                     SwitchPrefRow(
                         title = "使用显式 Intent 穿透",
-                        description = "无需 Shizuku 或 Root 特权，直接通过携带 NDEF 的显式 Intent 唤起支付宝；关闭则通过 Shizuku 注入系统底层 NFC 硬件事件",
+                        description = "无需 Shizuku 或 Root 特权，直接通过携带 NDEF 的 Intent 唤起目标应用（URL / Scheme 由系统匹配）；关闭则通过 Shizuku 注入系统底层 NFC 硬件事件",
                         checked = useDirectIntent,
                         colorBag = colorBag,
                         onCheckedChange = onUseDirectIntentChange
@@ -400,7 +418,7 @@ fun ShizukuDestinationScreen(
                     )
                     SwitchPrefRow(
                         title = "使用显式 Intent 穿透",
-                        description = "开启后无需 Shizuku 或 Root 特权，直接通过携带 NDEF 的显式 Intent 唤起支付宝；关闭则通过 Shizuku 注入系统底层 NFC 硬件事件",
+                        description = "开启后无需 Shizuku 或 Root 特权，直接通过携带 NDEF 的 Intent 唤起目标应用（URL / Scheme 由系统匹配）；关闭则通过 Shizuku 注入系统底层 NFC 硬件事件",
                         checked = useDirectIntent,
                         colorBag = colorBag,
                         onCheckedChange = { checked ->

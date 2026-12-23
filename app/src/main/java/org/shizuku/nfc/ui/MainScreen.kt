@@ -69,7 +69,8 @@ enum class PayloadMode {
     DEFAULT_ALIPAY,
     ASSET_FILE,
     LOCAL_FILE,
-    CUSTOM_HEX
+    CUSTOM_HEX,
+    CUSTOM_URI
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,6 +118,7 @@ fun MainScreen(
     // 负载模式与配置
     var selectedMode by remember { mutableStateOf(PayloadMode.DEFAULT_ALIPAY) }
     var customHexInput by remember { mutableStateOf("") }
+    var customUriInput by remember { mutableStateOf("") }
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
     var selectedFileName by remember { mutableStateOf<String?>(null) }
 
@@ -135,12 +137,13 @@ fun MainScreen(
     }
 
     // A changed selection owns a fresh result; old messages cannot be dispatched while loading.
-    var payloadResult by remember(selectedMode, customHexInput, selectedFileUri) {
+    var payloadResult by remember(selectedMode, customHexInput, customUriInput, selectedFileUri) {
         mutableStateOf<Result<android.nfc.NdefMessage>?>(null)
     }
-    LaunchedEffect(selectedMode, customHexInput, selectedFileUri) {
+    LaunchedEffect(selectedMode, customHexInput, customUriInput, selectedFileUri) {
         val mode = selectedMode
         val hex = customHexInput
+        val uriInput = customUriInput
         val uri = selectedFileUri
         payloadResult = withContext(Dispatchers.IO) {
             runCatching {
@@ -154,6 +157,7 @@ fun MainScreen(
                         NfcEmulator.parseNdefBytes(bytes)
                     }
                     PayloadMode.CUSTOM_HEX -> NfcEmulator.parseNdefHex(hex)
+                    PayloadMode.CUSTOM_URI -> NfcEmulator.createUriNdefMessage(uriInput)
                 }
             }
         }
@@ -177,6 +181,7 @@ fun MainScreen(
             PayloadMode.ASSET_FILE -> "约炮营提取包 (xiaoyuanpao)"
             PayloadMode.LOCAL_FILE -> "本地文件: ${selectedFileName ?: "未选择"}"
             PayloadMode.CUSTOM_HEX -> "自定义 HEX 16 进制字节流"
+            PayloadMode.CUSTOM_URI -> "自定义 NFC URL / Scheme"
         }
     }
 
@@ -187,6 +192,7 @@ fun MainScreen(
     fun doTriggerTouch() {
         if (isDispatching) return
         val message = currentNdefMessage ?: return
+        val targetPackage = if (selectedMode == PayloadMode.CUSTOM_URI) null else NfcEmulator.DEFAULT_ALIPAY_PKG
         isDispatching = true
         coroutineScope.launch {
             try {
@@ -195,7 +201,7 @@ fun MainScreen(
                     if (!isShizukuRunning) {
                         appendLog("提示: Shizuku 服务未启动，已自动开启显式 Intent 穿透模式...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
+                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message, targetPackage) { logText ->
                             appendLog(logText)
                         }
                         if (result.isSuccess) {
@@ -210,7 +216,7 @@ fun MainScreen(
                     if (!isShizukuPermissionGranted) {
                         appendLog("提示: Shizuku 权限未就绪，已自动开启显式 Intent 穿透模式...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
+                        val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message, targetPackage) { logText ->
                             appendLog(logText)
                         }
                         if (result.isSuccess) {
@@ -229,16 +235,16 @@ fun MainScreen(
                         NfcEmulator.dispatchNfcTagViaShizuku(mockTag, ::appendLog)
                     }
                     if (result.isSuccess) {
-                        Toast.makeText(context, "碰一下事件派发成功！已唤醒支付宝", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "碰一下事件派发成功！已唤醒目标应用", Toast.LENGTH_SHORT).show()
                     } else {
                         val err = result.exceptionOrNull()
                         appendLog("Shizuku 派发失败: ${err?.message}，正在自动开启显式 Intent 穿透...")
                         uiPreferencesViewModel?.setUseDirectIntent(true)
-                        val fallbackResult = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
+                        val fallbackResult = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message, targetPackage) { logText ->
                             appendLog(logText)
                         }
                         if (fallbackResult.isSuccess) {
-                            Toast.makeText(context, "Shizuku 派发失败，已自动开启显式 Intent 穿透并唤起支付宝！", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Shizuku 派发失败，已自动开启显式 Intent 穿透并唤起目标应用！", Toast.LENGTH_SHORT).show()
                         } else {
                             val fallbackErr = fallbackResult.exceptionOrNull()
                             appendLog("显式 Intent 失败: ${fallbackErr?.message}")
@@ -247,11 +253,11 @@ fun MainScreen(
                     }
                 } else {
                     appendLog(">>> 模式：显式 Intent 穿透（免 Shizuku / 免 Root）...")
-                    val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message) { logText ->
+                    val result = NfcEmulator.dispatchViaIntentDirect(context, mockTag, message, targetPackage) { logText ->
                         appendLog(logText)
                     }
                     if (result.isSuccess) {
-                        Toast.makeText(context, "显式 Intent 穿透成功！已调起支付宝", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "显式 Intent 穿透成功！已调起目标应用", Toast.LENGTH_SHORT).show()
                     } else {
                         val err = result.exceptionOrNull()
                         appendLog("显式 Intent 失败: ${err?.message}")
@@ -532,6 +538,8 @@ fun MainScreen(
                     "payload" -> PayloadDestinationScreen(
                         selectedMode = selectedMode,
                         onModeChange = { selectedMode = it },
+                        customUri = customUriInput,
+                        onUriChange = { customUriInput = it },
                         customHex = customHexInput,
                         onHexChange = { customHexInput = it },
                         selectedFileName = selectedFileName,
