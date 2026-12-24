@@ -474,7 +474,11 @@ fun ShizukuDestinationScreen(
                             modifier = Modifier
                                 .size(14.dp)
                                 .background(
-                                    if (isShizukuRunning && isShizukuPermissionGranted) Color(0xFF4CAF50) else Color(0xFFE57373),
+                                    when {
+                                        isShizukuRunning && isShizukuPermissionGranted -> Color(0xFF4CAF50)
+                                        isShizukuRunning -> Color(0xFFFFB74D)
+                                        else -> Color(0xFFE57373)
+                                    },
                                     CircleShape
                                 )
                         )
@@ -485,7 +489,11 @@ fun ShizukuDestinationScreen(
                         )
                     }
                     Text(
-                        text = if (isShizukuPermissionGranted) "已获得 UID 2000 (Shell) 权限，允许向系统 NFC 适配器派发虚拟 Tag" else "尚未授权 UID 2000 权限（若使用显式 Intent 穿透可免授权）",
+                        text = when {
+                            !isShizukuRunning -> "请先启动 Shizuku 服务；显式 Intent 穿透模式无需 Shizuku 授权"
+                            isShizukuPermissionGranted -> "已获得 UID 2000 (Shell) 权限，允许向系统 NFC 适配器派发虚拟 Tag"
+                            else -> "服务已启动，但本应用尚未获 Shizuku 授权（显式 Intent 穿透可免授权）"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -499,7 +507,7 @@ fun ShizukuDestinationScreen(
                             onClick = onRequestPermission,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         ) {
-                            Text("提权到 shell")
+                            Text("请求 Shizuku 授权")
                         }
                     }
                 }
@@ -507,16 +515,35 @@ fun ShizukuDestinationScreen(
         }
     }
 }
-@Preview
+@Preview(name = "Shizuku · 运行中待授权")
 @Composable
 fun PreviewShizukuDestinationScreen() {
-    ShizukuDestinationScreen(
-        isShizukuRunning = true,
-        isShizukuPermissionGranted = false,
-        shizukuVersion = 15,
-        onRequestPermission = {},
-        onBack = {}
-    )
+    ShizukuStatePreview(running = true, granted = false)
+}
+
+@Preview(name = "Shizuku · 已授权")
+@Composable
+fun PreviewShizukuAuthorized() {
+    ShizukuStatePreview(running = true, granted = true)
+}
+
+@Preview(name = "Shizuku · 未启动")
+@Composable
+fun PreviewShizukuStopped() {
+    ShizukuStatePreview(running = false, granted = false)
+}
+
+@Composable
+private fun ShizukuStatePreview(running: Boolean, granted: Boolean) {
+    ShizukuNfcTheme {
+        ShizukuDestinationScreen(
+            isShizukuRunning = running,
+            isShizukuPermissionGranted = granted,
+            shizukuVersion = if (running) 15 else -1,
+            onRequestPermission = {},
+            onBack = {}
+        )
+    }
 }
 
 //ai就看界面简单都不愿意拆开写
