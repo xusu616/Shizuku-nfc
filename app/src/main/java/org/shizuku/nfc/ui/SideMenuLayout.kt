@@ -53,7 +53,7 @@ fun SideMenuLayout(
         val mainStartInset by animateDpAsState(
             targetValue = if (expanded && state.isOpen) GlassSideMenuWidth else railPadding,
             animationSpec = if (springAnimation) {
-                motion.spec()
+                motion.transitionSpec()
             } else tween(300),
             label = "sideMenuContentPadding",
         )
@@ -86,16 +86,16 @@ fun SideMenuLayout(
                 transitionSpec = {
                     val entering = slideInHorizontally(
                         animationSpec = if (springAnimation) {
-                            motion.spec()
+                            motion.transitionSpec()
                         } else tween(300),
                         initialOffsetX = { it },
                     ) + fadeIn(tween(300))
                     val exiting = slideOutHorizontally(
-                        animationSpec = if (springAnimation) motion.spec() else tween(300),
+                        animationSpec = if (springAnimation) motion.transitionSpec() else tween(300),
                         targetOffsetX = { if (targetState == null) it else -it / 4 },
                     ) + fadeOut(tween(300))
                     (entering togetherWith exiting).using(SizeTransform(clip = false) { _, _ ->
-                        if (springAnimation) motion.spec() else tween(300)
+                        if (springAnimation) motion.transitionSpec() else tween(300)
                     })
                 },
                 modifier = Modifier.fillMaxSize(),

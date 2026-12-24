@@ -321,12 +321,12 @@ fun MainScreen(
     val railPadding = if (railVisible) 64.dp else 0.dp
     val barVisibleRotation by animateFloatAsState(
         targetValue = if (railVisible) 180f else 0f,
-        animationSpec = motion.spec(),
+        animationSpec = motion.transitionSpec(),
         label = "BarVisibleRotation"
     )
     val gearRotation by animateFloatAsState(
         targetValue = if (sideMenuState.isOpen) 180f else 0f,
-        animationSpec = motion.spec(),
+        animationSpec = motion.transitionSpec(),
         label = "GearRotation"
     )
     val cornerRadius = getRadius()
@@ -374,11 +374,11 @@ fun MainScreen(
             visible = railVisible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = motion.spec()
+                animationSpec = motion.transitionSpec()
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = motion.spec()
+                animationSpec = motion.transitionSpec()
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.CenterStart)
         ) {

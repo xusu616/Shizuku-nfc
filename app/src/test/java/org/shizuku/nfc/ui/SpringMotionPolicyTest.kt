@@ -1,0 +1,28 @@
+package org.shizuku.nfc.ui
+
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.TargetBasedAnimation
+import androidx.compose.animation.core.VectorConverter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SpringMotionPolicyTest {
+    @Test
+    fun defaultKeepsExistingSpringBehavior() {
+        val settings = SpringSettings()
+        assertFalse(settings.removeExtraSprings)
+        assertTrue(settings.transitionSpec<Float>() is SpringSpec<*>)
+    }
+
+    @Test
+    fun reducedMotionIsLinearButHighlightStillUsesConfiguredSpring() {
+        val settings = SpringSettings(dampingRatio = 0.5f, stiffness = 300f, removeExtraSprings = true)
+        val animation = TargetBasedAnimation(settings.transitionSpec<Float>(), Float.VectorConverter, 0f, 100f)
+        assertEquals(25f, animation.getValueFromNanos(75_000_000L), 0.001f)
+        assertEquals(75f, animation.getValueFromNanos(225_000_000L), 0.001f)
+        assertEquals(0.5f, settings.spec<Float>().dampingRatio, 0f)
+        assertEquals(300f, settings.spec<Float>().stiffness, 0f)
+    }
+}

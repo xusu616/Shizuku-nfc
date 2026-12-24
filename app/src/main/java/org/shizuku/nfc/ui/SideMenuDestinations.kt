@@ -218,7 +218,7 @@ fun PayloadDestinationScreen(
                 targetState = selectedMode,
                 transitionSpec = {
                     (fadeIn(tween(180)) togetherWith fadeOut(tween(120))).using(
-                        androidx.compose.animation.SizeTransform { _, _ -> motion.spec() }
+                        androidx.compose.animation.SizeTransform { _, _ -> motion.transitionSpec() }
                     )
                 },
                 label = "payloadEditor"
@@ -312,7 +312,7 @@ fun PayloadDestinationScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .animateContentSize(motion.spec())
+                        .animateContentSize(motion.transitionSpec())
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -761,6 +761,14 @@ fun UiSettingsDestinationScreen(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
+            SwitchPrefRow(
+                title = "删除多余的spring动效",
+                description = "仅保留 NDEF 来源选中色块的弹簧动效，其余改为线性过渡（包括 URL / Scheme 输入区）",
+                checked = springSettings.removeExtraSprings,
+                onCheckedChange = { uiPreferencesViewModel?.setRemoveExtraSprings(it) },
+                colorBag = colorBag
             )
 
             SwitchPrefRow(

@@ -77,6 +77,7 @@ object UiPreferences {
         prefs.edit { putBoolean(PREF_KEY_USE_DIRECT_INTENT, value) }
     }
 
+    private const val PREF_KEY_REMOVE_EXTRA_SPRINGS = "removeExtraSprings"
     private const val PREF_KEY_SPRING_DAMPING = "springDampingRatio"
     private const val PREF_KEY_SPRING_STIFFNESS = "springStiffness"
 
@@ -84,12 +85,14 @@ object UiPreferences {
         val defaults = SpringSettings()
         return SpringSettings(
             dampingRatio = prefs.getFloat(PREF_KEY_SPRING_DAMPING, defaults.dampingRatio),
-            stiffness = prefs.getFloat(PREF_KEY_SPRING_STIFFNESS, defaults.stiffness)
+            stiffness = prefs.getFloat(PREF_KEY_SPRING_STIFFNESS, defaults.stiffness),
+            removeExtraSprings = prefs.getBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, false)
         )
     }
 
     fun setSpringSettings(prefs: SharedPreferences, settings: SpringSettings) {
         prefs.edit {
+            putBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, settings.removeExtraSprings)
             putFloat(PREF_KEY_SPRING_DAMPING, settings.dampingRatio)
             putFloat(PREF_KEY_SPRING_STIFFNESS, settings.stiffness)
         }
