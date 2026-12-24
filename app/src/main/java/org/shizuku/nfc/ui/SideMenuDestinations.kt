@@ -492,7 +492,7 @@ fun ShizukuDestinationScreen(
                             onClick = onRequestPermission,
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                         ) {
-                            Text("立即申请 Shizuku 授权")
+                            Text("提权到 shell")
                         }
                     }
                 }
