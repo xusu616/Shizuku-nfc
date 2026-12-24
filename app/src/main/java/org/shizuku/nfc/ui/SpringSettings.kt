@@ -12,9 +12,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class SpringSettings(
     val dampingRatio: Float = Spring.DampingRatioLowBouncy,
     val stiffness: Float = Spring.StiffnessLow,
-    val inputSpringEnabled: Boolean = true,
-    val cardSpringEnabled: Boolean = false,
-    val cardRotationEnabled: Boolean = false,
+    val inputSpringEnabled: Boolean = false,
+    val cardSpringEnabled: Boolean = true,
+    val cardRotationEnabled: Boolean = true,
     val disableNarrowRailSpring: Boolean = false
 ) {
     fun <T> spec(): SpringSpec<T> = spring(dampingRatio = dampingRatio, stiffness = stiffness)
