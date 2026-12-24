@@ -8,7 +8,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 
@@ -24,9 +28,16 @@ internal fun CompactSettingsDialog(
     text: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null,
+    animateRotation: Boolean = false,
 ) {
+    val motion = LocalSpringSettings.current
+    val rotation = remember { Animatable(if (animateRotation) -4f else 0f) }
+    LaunchedEffect(animateRotation) {
+        if (animateRotation) rotation.animateTo(0f, motion.transitionSpec())
+    }
     Dialog(onDismissRequest = onDismissRequest) {
         Surface(
+            modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp

@@ -604,6 +604,7 @@ fun MainScreen(
         if (showShizukuDialog) {
             CompactSettingsDialog(
                 onDismissRequest = { showShizukuDialog = false },
+                animateRotation = true,
                 title = { Text("Shizuku 免 Root 运行环境") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
