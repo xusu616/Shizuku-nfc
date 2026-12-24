@@ -88,14 +88,16 @@ object UiPreferences {
     fun getSpringSettings(prefs: SharedPreferences): SpringSettings {
         val defaults = SpringSettings()
         // Older versions coupled input spring, card spring and rotation in one switch.
-        val legacyReducedMotion = prefs.getBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, false)
+        val legacyReducedMotion = if (prefs.contains(PREF_KEY_REMOVE_EXTRA_SPRINGS)) {
+            prefs.getBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, false)
+        } else null
         return SpringSettings(
             dampingRatio = prefs.getFloat(PREF_KEY_SPRING_DAMPING, defaults.dampingRatio),
             stiffness = prefs.getFloat(PREF_KEY_SPRING_STIFFNESS, defaults.stiffness),
-            inputSpringEnabled = prefs.getBoolean(PREF_KEY_INPUT_SPRING, !legacyReducedMotion),
-            cardSpringEnabled = prefs.getBoolean(PREF_KEY_CARD_SPRING, legacyReducedMotion),
-            cardRotationEnabled = prefs.getBoolean(PREF_KEY_CARD_ROTATION, legacyReducedMotion),
-            disableNarrowRailSpring = prefs.getBoolean(PREF_KEY_DISABLE_NARROW_RAIL_SPRING, false)
+            inputSpringEnabled = prefs.getBoolean(PREF_KEY_INPUT_SPRING, legacyReducedMotion?.not() ?: defaults.inputSpringEnabled),
+            cardSpringEnabled = prefs.getBoolean(PREF_KEY_CARD_SPRING, legacyReducedMotion ?: defaults.cardSpringEnabled),
+            cardRotationEnabled = prefs.getBoolean(PREF_KEY_CARD_ROTATION, legacyReducedMotion ?: defaults.cardRotationEnabled),
+            disableNarrowRailSpring = prefs.getBoolean(PREF_KEY_DISABLE_NARROW_RAIL_SPRING, defaults.disableNarrowRailSpring)
         )
     }
 

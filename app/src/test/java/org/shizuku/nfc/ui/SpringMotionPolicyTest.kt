@@ -9,6 +9,11 @@ import org.junit.Test
 
 class SpringMotionPolicyTest {
     @Test
+    fun freshPreferencesUseModelDefaults() {
+        assertEquals(SpringSettings(), UiPreferences.getSpringSettings(ReadOnlyPreferences(emptyMap())))
+    }
+
+    @Test
     fun defaultKeepsExistingMotion() {
         val settings = SpringSettings()
         assertTrue(settings.inputSpec<Float>() is SpringSpec<*>)
