@@ -159,7 +159,7 @@ fun GearSideMenu(
                     // 2. 界面与动效设置
                     RowClick(
                         icon = R.drawable.uisetting_coarse,
-                        text = "界面与个性化",
+                        text = "UI 设置",
                         selected = selectedRoute == "ui_settings",
                         colorBag = colorBag,
                         onClick = { onMenuClick("ui_settings") }

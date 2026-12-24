@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -392,7 +393,7 @@ fun ShizukuDestinationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("NFC 派发与特权设置", fontWeight = FontWeight.Bold) },
+                title = { Text("NFC 派发类型设置", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -413,6 +414,12 @@ fun ShizukuDestinationScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // 1. NFC 派发模式卡片
+            Text(
+                text = "点击主界面右下角可设置 NFC 的获取类型，默认内置悦跑营\n想触发点一下主界面的touch就行",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Light,
+                fontSize = 13.sp,
+            )
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -500,6 +507,19 @@ fun ShizukuDestinationScreen(
         }
     }
 }
+@Preview
+@Composable
+fun PreviewShizukuDestinationScreen() {
+    ShizukuDestinationScreen(
+        isShizukuRunning = true,
+        isShizukuPermissionGranted = false,
+        shizukuVersion = 15,
+        onRequestPermission = {},
+        onBack = {}
+    )
+}
+
+//ai就看界面简单都不愿意拆开写
 
 /**
  * 独立的关于页面（对齐 shizuku-ftp/AboutScreen）
@@ -670,7 +690,7 @@ fun UiSettingsDestinationScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("界面与个性化", fontWeight = FontWeight.Bold) },
+                title = { Text("UI 设置", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
