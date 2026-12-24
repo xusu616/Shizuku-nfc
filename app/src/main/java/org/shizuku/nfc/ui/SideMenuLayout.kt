@@ -4,7 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,6 +32,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+private data class ContentInsetTarget(val drawerExpanded: Boolean, val railInset: Dp)
+
 /**
  * 侧栏及响应式多端布局框架（完全对齐 shizuku-ftp/SideMenuLayout）
  * 平板/大屏模式自动展开双列，手机模式平滑抽屉覆盖，无缝切换。
@@ -50,13 +53,16 @@ fun SideMenuLayout(
     val motion = LocalSpringSettings.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val expanded = maxWidth >= 600.dp
-        val mainStartInset by animateDpAsState(
-            targetValue = if (expanded && state.isOpen) GlassSideMenuWidth else railPadding,
-            animationSpec = if (springAnimation) {
-                motion.transitionSpec()
-            } else tween(300),
-            label = "sideMenuContentPadding",
+        val insetTransition = updateTransition(
+            targetState = ContentInsetTarget(expanded && state.isOpen, railPadding),
+            label = "contentInsetTarget"
         )
+        val mainStartInset by insetTransition.animateDp(
+            transitionSpec = {
+                motion.contentInsetSpec(initialState.drawerExpanded, targetState.drawerExpanded, springAnimation)
+            },
+            label = "sideMenuContentPadding"
+        ) { target -> if (target.drawerExpanded) GlassSideMenuWidth else target.railInset }
         mainContent(mainStartInset)
 
         // 遮罩只压暗主屏幕，位于两栏下方，详情打开后不会覆盖其内容或拦截操作。
@@ -86,16 +92,16 @@ fun SideMenuLayout(
                 transitionSpec = {
                     val entering = slideInHorizontally(
                         animationSpec = if (springAnimation) {
-                            motion.transitionSpec()
+                            motion.spec()
                         } else tween(300),
                         initialOffsetX = { it },
                     ) + fadeIn(tween(300))
                     val exiting = slideOutHorizontally(
-                        animationSpec = if (springAnimation) motion.transitionSpec() else tween(300),
+                        animationSpec = if (springAnimation) motion.spec() else tween(300),
                         targetOffsetX = { if (targetState == null) it else -it / 4 },
                     ) + fadeOut(tween(300))
                     (entering togetherWith exiting).using(SizeTransform(clip = false) { _, _ ->
-                        if (springAnimation) motion.transitionSpec() else tween(300)
+                        if (springAnimation) motion.spec() else tween(300)
                     })
                 },
                 modifier = Modifier.fillMaxSize(),

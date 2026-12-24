@@ -791,12 +791,26 @@ fun UiSettingsDestinationScreen(
             )
 
             SwitchPrefRow(
-                title = "删除多余的spring动效",
-                description = "仅保留 NDEF 来源选中色块的弹簧动效，其余改为线性过渡（包括 URL / Scheme 输入区）",
-                checked = springSettings.removeExtraSprings,
-                onCheckedChange = { uiPreferencesViewModel?.setRemoveExtraSprings(it) },
+                title = "停用侧边窄栏的spring动效",
+                description = "窄栏展开、缩回及内容宽度变化改为线性动画；保留导航、抽屉和图标旋转的弹簧",
+                checked = springSettings.disableNarrowRailSpring,
+                onCheckedChange = { uiPreferencesViewModel?.setDisableNarrowRailSpring(it) },
                 colorBag = colorBag
             )
+
+            androidx.compose.animation.AnimatedVisibility(
+                visible = springSettings.disableNarrowRailSpring,
+                enter = fadeIn(tween(180)) + androidx.compose.animation.expandVertically(tween(180)),
+                exit = fadeOut(tween(180)) + androidx.compose.animation.shrinkVertically(tween(180))
+            ) {
+                SwitchPrefRow(
+                    title = "停用多余的spring动效",
+                    description = "新增的输入区等动效改为线性；保留 NDEF 选中色块、导航及图标弹簧，同时启用状态卡片的弹簧旋转",
+                    checked = springSettings.removeExtraSprings,
+                    onCheckedChange = { uiPreferencesViewModel?.setRemoveExtraSprings(it) },
+                    colorBag = colorBag
+                )
+            }
 
             SwitchPrefRow(
                 title = "侧栏弹性弹簧阻尼动画",

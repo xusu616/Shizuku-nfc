@@ -35,11 +35,11 @@ fun LinkSideMenu(
             visible = visible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = if (springAnimation) motion.transitionSpec() else tween(300)
+                animationSpec = if (springAnimation) motion.spec() else tween(300)
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = if (springAnimation) motion.transitionSpec() else tween(300),
+                animationSpec = if (springAnimation) motion.spec() else tween(300),
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.TopStart)
         ) {
@@ -117,11 +117,11 @@ fun GearSideMenu(
             visible = visible,
             enter = slideInHorizontally(
                 initialOffsetX = { -it },
-                animationSpec = if (springAnimation) motion.transitionSpec() else tween(300)
+                animationSpec = if (springAnimation) motion.spec() else tween(300)
             ) + fadeIn(animationSpec = tween(300)),
             exit = slideOutHorizontally(
                 targetOffsetX = { -it },
-                animationSpec = if (springAnimation) motion.transitionSpec() else tween(300),
+                animationSpec = if (springAnimation) motion.spec() else tween(300),
             ) + fadeOut(animationSpec = tween(300)),
             modifier = Modifier.align(Alignment.TopStart)
         ) {

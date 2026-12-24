@@ -116,6 +116,10 @@ class UiPreferencesViewModel(application: Application) : AndroidViewModel(applic
     private val _springSettings = MutableStateFlow(UiPreferences.getSpringSettings(prefs))
     val springSettings = _springSettings.asStateFlow()
 
+    fun setDisableNarrowRailSpring(value: Boolean) {
+        updateSpringSettings(_springSettings.value.copy(disableNarrowRailSpring = value))
+    }
+
     fun setRemoveExtraSprings(value: Boolean) {
         updateSpringSettings(_springSettings.value.copy(removeExtraSprings = value))
     }

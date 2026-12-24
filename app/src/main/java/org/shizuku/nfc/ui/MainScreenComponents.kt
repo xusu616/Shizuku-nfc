@@ -46,7 +46,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-fun <T> telegramSpringSpec() = LocalSpringSettings.current.transitionSpec<T>()
+fun <T> telegramSpringSpec() = LocalSpringSettings.current.spec<T>()
 
 @Composable
 fun MenuButton(
