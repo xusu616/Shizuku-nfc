@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.launch
 
 /**
  * 紧凑型弹窗基类（完全仿照 shizuku-ftp/CompactSettingsDialog），
@@ -31,13 +32,21 @@ internal fun CompactSettingsDialog(
     animateRotation: Boolean = false,
 ) {
     val motion = LocalSpringSettings.current
-    val rotation = remember { Animatable(if (animateRotation) -4f else 0f) }
-    LaunchedEffect(animateRotation) {
-        if (animateRotation) rotation.animateTo(0f, motion.transitionSpec())
+    val springRotation = animateRotation && motion.extraSpringsDisabled
+    val rotation = remember { Animatable(if (springRotation) -4f else 0f) }
+    val opacity = remember { Animatable(if (animateRotation) 0f else 1f) }
+    LaunchedEffect(animateRotation, springRotation) {
+        if (animateRotation) {
+            launch { rotation.animateTo(0f, motion.cardSpec()) }
+            opacity.animateTo(1f, motion.linearSpec())
+        }
     }
     Dialog(onDismissRequest = onDismissRequest) {
         Surface(
-            modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
+            modifier = Modifier.graphicsLayer {
+                rotationZ = rotation.value
+                alpha = opacity.value
+            },
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp

@@ -54,4 +54,19 @@ class SpringMotionPolicyTest {
             }
         }
     }
+
+    @Test
+    fun sidebarSwitchIsIndependentInAllEightCombinations() {
+        for (sidebar in listOf(false, true)) {
+            for (parent in listOf(false, true)) {
+                for (child in listOf(false, true)) {
+                    val settings = SpringSettings(removeExtraSprings = child, disableNarrowRailSpring = parent)
+                    assertEquals(sidebar, settings.contentInsetSpec<Float>(false, true, sidebar) is SpringSpec<*>)
+                    assertEquals(sidebar, settings.contentInsetSpec<Float>(true, false, sidebar) is SpringSpec<*>)
+                    assertEquals(!parent, settings.contentInsetSpec<Float>(false, false, sidebar) is SpringSpec<*>)
+                    assertEquals(parent && child, settings.extraSpringsDisabled)
+                }
+            }
+        }
+    }
 }
