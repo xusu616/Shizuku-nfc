@@ -82,8 +82,8 @@ fun StartupExperience(
         Dialog(onDismissRequest = state::finishGuide) {
             AnimatedVisibility(
                 visibleState = visibility,
-                enter = fadeIn(tween(220)) + scaleIn(animationSpec = motion.transitionSpec(), initialScale = 0.94f),
-                exit = fadeOut(tween(180)) + scaleOut(animationSpec = motion.transitionSpec(), targetScale = 0.96f),
+                enter = fadeIn(tween(220)) + scaleIn(animationSpec = motion.spec(), initialScale = 0.94f),
+                exit = fadeOut(tween(180)) + scaleOut(animationSpec = motion.spec(), targetScale = 0.96f),
             ) {
                 Surface(
                     shape = RoundedCornerShape(28.dp),
@@ -111,9 +111,9 @@ fun StartupExperience(
                                 targetState = state.page,
                                 transitionSpec = {
                                     val direction = if (targetState > initialState) 1 else -1
-                                    ((slideInHorizontally(motion.transitionSpec()) { direction * it / 3 } + fadeIn()) togetherWith
-                                            (slideOutHorizontally(motion.transitionSpec()) { -direction * it / 3 } + fadeOut()))
-                                        .using(SizeTransform { _, _ -> motion.transitionSpec() })
+                                    ((slideInHorizontally(motion.spec()) { direction * it / 3 } + fadeIn()) togetherWith
+                                            (slideOutHorizontally(motion.spec()) { -direction * it / 3 } + fadeOut()))
+                                        .using(SizeTransform { _, _ -> motion.spec() })
                                 },
                                 label = "guidePageAnimation",
                             ) { page ->

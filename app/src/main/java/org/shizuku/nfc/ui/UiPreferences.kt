@@ -78,16 +78,23 @@ object UiPreferences {
     }
 
     private const val PREF_KEY_DISABLE_NARROW_RAIL_SPRING = "disableNarrowRailSpring"
+    private const val PREF_KEY_INPUT_SPRING = "inputSpringEnabled"
+    private const val PREF_KEY_CARD_SPRING = "cardSpringEnabled"
+    private const val PREF_KEY_CARD_ROTATION = "cardRotationEnabled"
     private const val PREF_KEY_REMOVE_EXTRA_SPRINGS = "removeExtraSprings"
     private const val PREF_KEY_SPRING_DAMPING = "springDampingRatio"
     private const val PREF_KEY_SPRING_STIFFNESS = "springStiffness"
 
     fun getSpringSettings(prefs: SharedPreferences): SpringSettings {
         val defaults = SpringSettings()
+        // Older versions coupled input spring, card spring and rotation in one switch.
+        val legacyReducedMotion = prefs.getBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, false)
         return SpringSettings(
             dampingRatio = prefs.getFloat(PREF_KEY_SPRING_DAMPING, defaults.dampingRatio),
             stiffness = prefs.getFloat(PREF_KEY_SPRING_STIFFNESS, defaults.stiffness),
-            removeExtraSprings = prefs.getBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, false),
+            inputSpringEnabled = prefs.getBoolean(PREF_KEY_INPUT_SPRING, !legacyReducedMotion),
+            cardSpringEnabled = prefs.getBoolean(PREF_KEY_CARD_SPRING, legacyReducedMotion),
+            cardRotationEnabled = prefs.getBoolean(PREF_KEY_CARD_ROTATION, legacyReducedMotion),
             disableNarrowRailSpring = prefs.getBoolean(PREF_KEY_DISABLE_NARROW_RAIL_SPRING, false)
         )
     }
@@ -95,7 +102,10 @@ object UiPreferences {
     fun setSpringSettings(prefs: SharedPreferences, settings: SpringSettings) {
         prefs.edit {
             putBoolean(PREF_KEY_DISABLE_NARROW_RAIL_SPRING, settings.disableNarrowRailSpring)
-            putBoolean(PREF_KEY_REMOVE_EXTRA_SPRINGS, settings.removeExtraSprings)
+            putBoolean(PREF_KEY_INPUT_SPRING, settings.inputSpringEnabled)
+            putBoolean(PREF_KEY_CARD_SPRING, settings.cardSpringEnabled)
+            putBoolean(PREF_KEY_CARD_ROTATION, settings.cardRotationEnabled)
+            remove(PREF_KEY_REMOVE_EXTRA_SPRINGS)
             putFloat(PREF_KEY_SPRING_DAMPING, settings.dampingRatio)
             putFloat(PREF_KEY_SPRING_STIFFNESS, settings.stiffness)
         }

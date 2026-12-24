@@ -12,17 +12,21 @@ import androidx.compose.runtime.staticCompositionLocalOf
 data class SpringSettings(
     val dampingRatio: Float = Spring.DampingRatioLowBouncy,
     val stiffness: Float = Spring.StiffnessLow,
-    val removeExtraSprings: Boolean = false,
+    val inputSpringEnabled: Boolean = true,
+    val cardSpringEnabled: Boolean = false,
+    val cardRotationEnabled: Boolean = false,
     val disableNarrowRailSpring: Boolean = false
 ) {
     fun <T> spec(): SpringSpec<T> = spring(dampingRatio = dampingRatio, stiffness = stiffness)
 
-    val extraSpringsDisabled: Boolean get() = disableNarrowRailSpring && removeExtraSprings
+    val inputSpringActive: Boolean get() = !disableNarrowRailSpring || inputSpringEnabled
+    val cardSpringActive: Boolean get() = disableNarrowRailSpring && cardSpringEnabled
+    val cardRotationActive: Boolean get() = disableNarrowRailSpring && cardRotationEnabled
 
     fun <T> linearSpec(): FiniteAnimationSpec<T> = tween(durationMillis = 300, easing = LinearEasing)
 
-    fun <T> transitionSpec(): FiniteAnimationSpec<T> =
-        if (extraSpringsDisabled) linearSpec() else spec()
+    fun <T> inputSpec(): FiniteAnimationSpec<T> =
+        if (inputSpringActive) spec() else linearSpec()
 
     fun <T> railSpec(): FiniteAnimationSpec<T> =
         if (disableNarrowRailSpring) linearSpec() else spec()
@@ -37,7 +41,7 @@ data class SpringSettings(
         } else railSpec()
 
     fun <T> cardSpec(): FiniteAnimationSpec<T> =
-        if (extraSpringsDisabled) spec() else linearSpec()
+        if (cardSpringActive) spec() else linearSpec()
 
     companion object {
         const val MIN_DAMPING = 0.1f

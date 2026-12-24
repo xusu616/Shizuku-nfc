@@ -218,7 +218,7 @@ fun PayloadDestinationScreen(
                 targetState = selectedMode,
                 transitionSpec = {
                     (fadeIn(tween(180)) togetherWith fadeOut(tween(120))).using(
-                        androidx.compose.animation.SizeTransform { _, _ -> motion.transitionSpec() }
+                        androidx.compose.animation.SizeTransform { _, _ -> motion.inputSpec() }
                     )
                 },
                 label = "payloadEditor"
@@ -312,7 +312,7 @@ fun PayloadDestinationScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .animateContentSize(motion.transitionSpec())
+                        .animateContentSize(motion.inputSpec())
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -803,13 +803,29 @@ fun UiSettingsDestinationScreen(
                 enter = fadeIn(tween(180)) + androidx.compose.animation.expandVertically(tween(180)),
                 exit = fadeOut(tween(180)) + androidx.compose.animation.shrinkVertically(tween(180))
             ) {
-                SwitchPrefRow(
-                    title = "停用多余的spring动效",
-                    description = "新增的输入区等动效改为线性；保留 NDEF 选中色块、导航及图标弹簧，同时启用状态卡片的弹簧旋转",
-                    checked = springSettings.removeExtraSprings,
-                    onCheckedChange = { uiPreferencesViewModel?.setRemoveExtraSprings(it) },
-                    colorBag = colorBag
-                )
+                Column {
+                    SwitchPrefRow(
+                        title = "输入框spring动效",
+                        description = "开启使用共用弹簧参数，关闭改为线性过渡（包括 URL / Scheme 输入区）",
+                        checked = springSettings.inputSpringEnabled,
+                        onCheckedChange = { uiPreferencesViewModel?.setInputSpringEnabled(it) },
+                        colorBag = colorBag
+                    )
+                    SwitchPrefRow(
+                        title = "状态卡片的spring动画",
+                        description = "控制 ShowCard 状态卡片的弹性缩放；关闭使用线性过渡，不影响旋转开关",
+                        checked = springSettings.cardSpringEnabled,
+                        onCheckedChange = { uiPreferencesViewModel?.setCardSpringEnabled(it) },
+                        colorBag = colorBag
+                    )
+                    SwitchPrefRow(
+                        title = "状态卡片的rotation动画",
+                        description = "独立控制 ShowCard 状态卡片的轻微旋转；弹簧关闭时仍可线性旋转",
+                        checked = springSettings.cardRotationEnabled,
+                        onCheckedChange = { uiPreferencesViewModel?.setCardRotationEnabled(it) },
+                        colorBag = colorBag
+                    )
+                }
             }
 
             SwitchPrefRow(

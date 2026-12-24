@@ -29,15 +29,17 @@ internal fun CompactSettingsDialog(
     text: @Composable () -> Unit,
     confirmButton: @Composable () -> Unit,
     dismissButton: (@Composable () -> Unit)? = null,
-    animateRotation: Boolean = false,
+    animateStatusCard: Boolean = false,
 ) {
     val motion = LocalSpringSettings.current
-    val springRotation = animateRotation && motion.extraSpringsDisabled
-    val rotation = remember { Animatable(if (springRotation) -4f else 0f) }
-    val opacity = remember { Animatable(if (animateRotation) 0f else 1f) }
-    LaunchedEffect(animateRotation, springRotation) {
-        if (animateRotation) {
+    val rotateCard = animateStatusCard && motion.cardRotationActive
+    val rotation = remember { Animatable(if (rotateCard) -4f else 0f) }
+    val scale = remember { Animatable(if (animateStatusCard) 0.96f else 1f) }
+    val opacity = remember { Animatable(if (animateStatusCard) 0f else 1f) }
+    LaunchedEffect(animateStatusCard, motion.cardSpringActive, rotateCard) {
+        if (animateStatusCard) {
             launch { rotation.animateTo(0f, motion.cardSpec()) }
+            launch { scale.animateTo(1f, motion.cardSpec()) }
             opacity.animateTo(1f, motion.linearSpec())
         }
     }
@@ -46,6 +48,8 @@ internal fun CompactSettingsDialog(
             modifier = Modifier.graphicsLayer {
                 rotationZ = rotation.value
                 alpha = opacity.value
+                scaleX = scale.value
+                scaleY = scale.value
             },
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surface,

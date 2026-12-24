@@ -120,8 +120,16 @@ class UiPreferencesViewModel(application: Application) : AndroidViewModel(applic
         updateSpringSettings(_springSettings.value.copy(disableNarrowRailSpring = value))
     }
 
-    fun setRemoveExtraSprings(value: Boolean) {
-        updateSpringSettings(_springSettings.value.copy(removeExtraSprings = value))
+    fun setInputSpringEnabled(value: Boolean) {
+        updateSpringSettings(_springSettings.value.copy(inputSpringEnabled = value))
+    }
+
+    fun setCardSpringEnabled(value: Boolean) {
+        updateSpringSettings(_springSettings.value.copy(cardSpringEnabled = value))
+    }
+
+    fun setCardRotationEnabled(value: Boolean) {
+        updateSpringSettings(_springSettings.value.copy(cardRotationEnabled = value))
     }
 
     fun setSpringDampingRatio(value: Float) {
